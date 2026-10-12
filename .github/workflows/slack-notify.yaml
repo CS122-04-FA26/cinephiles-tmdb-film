@@ -1,0 +1,23 @@
+name: Send Push to Slack
+
+on: [push]
+
+jobs:
+  slack-notification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send custom JSON to Slack webhook
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          # Escape quotes in commit message to prevent JSON syntax errors
+          COMMIT_MSG=$(echo "${{ github.event.head_commit.message }}" | jq -aRs .)
+          
+          PAYLOAD=$(cat <<EOF
+          {
+            "text": "🚀 *New push to `cinephiles-tmdb-film`* by *${{ github.actor }}*\n>$COMMIT_MSG"
+          }
+          EOF
+          )
+
+          curl -X POST -H 'Content-Type: application/json' --data "$PAYLOAD" "$SLACK_WEBHOOK_URL"
