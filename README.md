@@ -17,3 +17,4 @@ Desktop application, written in Python, used to help users better understand the
 
 TMDB is an API-based dataset covering roughly a million movies, TV shows, episodes, actors, and crew members. Our project will utilize primarily endpoints related to film, such as retrieval of movies from certain genres, years, or of certain popularity rankings.
 
+TODO
