@@ -10,14 +10,13 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          # Escape quotes in commit message to prevent JSON syntax errors
-          COMMIT_MSG=$(echo "${{ github.event.head_commit.message }}" | jq -aRs .)
-          
-          PAYLOAD=$(cat <<EOF
-          {
-            "text": "🚀 *New push to `cinephiles-tmdb-film`* by *${{ github.actor }}*\n>$COMMIT_MSG"
-          }
-          EOF
-          )
+          COMMIT_MSG="${{ github.event.head_commit.message }}"
+          ACTOR="${{ github.actor }}"
+          REPO="${{ github.repository }}"
+
+          # Use jq to safely generate a valid JSON payload without bash syntax errors
+          PAYLOAD=$(jq -n \
+            --arg text "🚀 *New push to \`$REPO\`* by *$ACTOR*\n>$COMMIT_MSG" \
+            '{text: $text}')
 
           curl -X POST -H 'Content-Type: application/json' --data "$PAYLOAD" "$SLACK_WEBHOOK_URL"
