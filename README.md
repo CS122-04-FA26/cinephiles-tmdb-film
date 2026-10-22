@@ -1,4 +1,4 @@
-# # Cinephiles - CS122 Final Project
+# Cinephiles - CS122 Final Project
 
 ## Overview
 
@@ -110,8 +110,47 @@ git clone https://github.com/CS122-04-FA26/cinephiles-tmdb-film.git
 cd cinephiles-tmdb-film
 pip install -r requirements.txt
 ```
+## Connecting to the TMDB API
 
+* This section will explain how the app connects to TMDB, including authentication, request structure, and how the API key is stored.*
 
+## Timeline (Tentative)
+
+1. **Week 1: Planning & setup.** Choose the dataset, create the repository, get TMDB API keys, and divide responsibilities.<br>
+   **Goal:** a clear plan, a working repo, and every team member ready to make API requests.
+
+2. **Week 2: Connect to the TMDB API.** Write functions that request movie data (popular movies, details, genres, posters) and load the responses into pandas.<br>
+   **Goal:** real movie data flowing into the project.
+
+3. **Week 3: Caching & data cleaning.** Save every API response to SQLite and clean the data (genre IDs to names, dates to decades, missing values).<br>
+   **Goal:** fast, reusable, analysis-ready data that is never requested twice.
+
+4. **Week 4: Exploration & visualization.** Explore the data in a Jupyter Notebook with charts such as movies per decade, genre distribution, and rating vs. popularity.<br>
+   **Goal:** a better understanding of the data to guide the taste analysis.
+
+5. **Week 5: Build the GUI.** Create the PySide6 window with the 8-poster grid and let users pick a movie to load the next set.<br>
+   **Goal:** a working app users can click through.
+
+6. **Week 6: Taste analysis & recommendations.** Analyze the user's picks, show the "Your Taste" statements, and suggest movies that match.<br>
+   **Goal:** the core feature: the app learns and explains the user's taste.
+
+7. **Week 7: Testing, polish & final submission.** Finish tests, fix bugs, attempt stretch goals if time allows, and complete the documentation and report.<br>
+   **Goal:** a finished, tested application ready to submit.
+   
+## Deliverables
+
+- **Desktop application:** the working PySide6 app (source code in `src/`)
+- **Test suite:** tests covering the API, caching, data processing, and taste logic
+- **Jupyter Notebook(s):** data exploration and visualizations of the TMDB data
+- **Documentation:** this README and in-code documentation
+- **Final report:** summary of the project, results, challenges, and lessons learned
+
+## Stretch Goals
+
+If time and scope permit:
+
+- **Actors & directors:** include cast and crew in the taste analysis (e.g., *"You tend to enjoy films directed by…"*)
+- **Multi-user mode:** let multiple users make selections and find movies they would all enjoy
 
 ## Team Information:
 
