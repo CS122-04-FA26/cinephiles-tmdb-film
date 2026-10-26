@@ -11,7 +11,9 @@ Created: 2026-10-23
 
 from sys import argv
 
-def main(args) -> None:  # entry-point
+import cinephiles_tmdb_film.api.api_key
+
+def main(*args) -> None:  # entry-point
     pass
 
 if __name__ == "__main__":

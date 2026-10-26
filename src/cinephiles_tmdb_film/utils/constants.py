@@ -8,3 +8,5 @@ Author(s): Kevin Tyrrell, Shruthi Raghavan
 License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-10-24
 """
+
+APPLICATION_NAME: str = "cinephiles-tmdb-film"
