@@ -1,6 +1,6 @@
 """
 Project: cinephiles-tmdb-film
-File: client.py
+File: tmdb_client.py
 Description: Desktop application to help users better understand their
              film preferences using the Movie Database (TMDB) dataset.
 
