@@ -4,9 +4,10 @@ import unittest
 from typing import Optional, Callable
 
 from cinephiles_tmdb_film.api.api_key import APIKey
+from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 
 
-class TestKeyring(unittest.TestCase):
+class TestTMDBAPI(unittest.TestCase):
     def setUp(self) -> None:
         self.api_key: APIKey = APIKey()
         self.old_key: Optional[str] = self.api_key.get()
@@ -27,3 +28,13 @@ class TestKeyring(unittest.TestCase):
         self.api_key.clear()
         self.assertIsNone(self.api_key.get())
         self.assertEqual("fetch", self.api_key.fetch(f))
+
+    def test_api_401(self) -> None:
+        api: TMDBClient = TMDBClient("ThisIsAnInvalidKey")
+        self.assertRaises(RuntimeError, api.get_movie_details, 5)
+
+    # this test requires API key to be in your keyring
+    def test_valid_api(self) -> None:
+        api: TMDBClient = TMDBClient()
+        info: dict = api.get_movie_details(550)
+        self.assertEqual("Fight Club", info["title"])

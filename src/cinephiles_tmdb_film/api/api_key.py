@@ -37,7 +37,7 @@ class APIKey:
         Removes the API key, if it exists, from the user's OS keychain
         """
         try: keyring.delete_password(APPLICATION_NAME, self.__USERNAME)
-        except keyring.errors.PasswordNotFoundError: pass
+        except keyring.errors.KeyringError: pass
 
     def fetch(self, fetcher: Callable[[], str]) -> str:
         """

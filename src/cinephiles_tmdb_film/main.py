@@ -11,10 +11,17 @@ Created: 2026-10-23
 
 from sys import argv
 
-import cinephiles_tmdb_film.api.api_key
+from cinephiles_tmdb_film.api.api_key import APIKey
+
+def init_api_key() -> None:
+    api_key: APIKey = APIKey()
+    key: str = api_key.prompt("TMDB")
+    api_key.set(key)
+    print(f"API Key Loaded: {key}")
 
 def main(*args) -> None:  # entry-point
-    pass
+    # Temporary call to input your API key
+    init_api_key()
 
 if __name__ == "__main__":
     main(*argv[1:])
