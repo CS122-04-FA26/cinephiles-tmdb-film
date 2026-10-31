@@ -16,3 +16,6 @@ keyring>=24.0.0
 
 # Controls mutable directory paths for the application
 platformdirs>=4.0.0
+
+# Helps build SQL queries programmatically
+pypika>=0.48.0
