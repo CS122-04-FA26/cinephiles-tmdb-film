@@ -14,7 +14,7 @@ import keyring
 from typing import Optional, Callable
 from getpass import getpass
 
-from cinephiles_tmdb_film.utils.constants import APPLICATION_NAME
+from cinephiles_tmdb_film.utils.constants import Project
 
 class APIKey:
     __USERNAME: str = "api_key"  # keyring requires a service & username
@@ -24,19 +24,19 @@ class APIKey:
         """
         :return: API key, if it exists, stored in the user's OS keychain
         """
-        return keyring.get_password(APPLICATION_NAME, self.__USERNAME)
+        return keyring.get_password(Project.NAME, self.__USERNAME)
 
     def set(self, key: str) -> None:
         """
         :param key: API key to be stored in the user's OS keychain
         """
-        keyring.set_password(APPLICATION_NAME, self.__USERNAME, key)
+        keyring.set_password(Project.NAME, self.__USERNAME, key)
 
     def clear(self) -> None:
         """
         Removes the API key, if it exists, from the user's OS keychain
         """
-        try: keyring.delete_password(APPLICATION_NAME, self.__USERNAME)
+        try: keyring.delete_password(Project.NAME, self.__USERNAME)
         except keyring.errors.KeyringError: pass
 
     def fetch(self, fetcher: Callable[[], str]) -> str:

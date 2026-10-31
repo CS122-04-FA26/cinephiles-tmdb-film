@@ -12,6 +12,7 @@ Created: 2026-10-23
 from sys import argv
 
 from cinephiles_tmdb_film.api.api_key import APIKey
+from cinephiles_tmdb_film.utils.constants import Project
 
 def init_api_key() -> None:
     api_key: APIKey = APIKey()
@@ -20,8 +21,12 @@ def init_api_key() -> None:
     print(f"API Key Loaded: {key}")
 
 def main(*args) -> None:  # entry-point
+    print(Project.cache_root())
+    print(Project.resource_root())
+    print(Project.storage_root())
+
     # Temporary call to input your API key
-    init_api_key()
+    # init_api_key()
 
 if __name__ == "__main__":
     main(*argv[1:])
