@@ -12,6 +12,7 @@ Created: 2026-10-24
 from pathlib import Path
 from enum import StrEnum
 from hashlib import sha256
+from typing import Optional
 
 import sqlite3
 
@@ -45,13 +46,13 @@ class DBConnection:
             .if_not_exists()  # don't create table if it already is made
             .primary_key(self.Columns.HASH)
             .columns(
-                Column(self.Columns.HASH, SqlTypes.VARCHAR, nullable = False),
-                Column(self.Columns.REQUEST, SqlTypes.VARCHAR, nullable = False),
-                Column(self.Columns.PAYLOAD, SqlTypes.VARCHAR, nullable = False)))
+                Column(self.Columns.HASH, SqlTypes.VARCHAR.name, nullable = False),
+                Column(self.Columns.REQUEST, SqlTypes.VARCHAR.name, nullable = False),
+                Column(self.Columns.PAYLOAD, SqlTypes.VARCHAR.name, nullable = False)))
         conn.execute(query.get_sql())
         return conn
 
-    def get(self, request_hash: str) -> str | None:
+    def get(self, request_hash: str) -> Optional[str]:
         """
         :param request_hash: SHA256 hash of an earlier request
         :return: Response payload of the request, if the request hash exists
