@@ -5,7 +5,7 @@ from typing import Final, Optional
 from pathlib import Path
 from hashlib import sha256
 
-from cinephiles_tmdb_film.database.connection import DBConnection
+from cinephiles_tmdb_film.database.request_cache import RequestCache
 from cinephiles_tmdb_film.utils.constants import Project
 
 
@@ -14,7 +14,7 @@ class TestDatabase(unittest.TestCase):
 
     def setUp(self) -> None:
         self.db_path: Path = Project.cache_root() / self.DB_FILENAME
-        self.db: DBConnection = DBConnection(self.db_path)
+        self.db: RequestCache = RequestCache(self.db_path)
 
     def tearDown(self) -> None:
         self.db.close()

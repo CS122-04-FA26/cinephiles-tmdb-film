@@ -1,6 +1,6 @@
 """
 Project: cinephiles-tmdb-film
-File: connection.py
+File: request_cache.py
 Description: Desktop application to help users better understand their
              film preferences using the Movie Database (TMDB) dataset.
 
@@ -23,7 +23,7 @@ from pypika.enums import SqlTypes
 from cinephiles_tmdb_film.utils.constants import Project
 
 
-class DBConnection:
+class RequestCache:
     _HASH_ENCODING: str = "utf-8"
 
     class Columns(StrEnum):
@@ -98,5 +98,5 @@ class DBConnection:
         if self.__db: self.__db.close()
 
     # Context Manager: allow use of `with` statement to close connection
-    def __enter__(self) -> "DBConnection": return self
+    def __enter__(self) -> "RequestCache": return self
     def __exit__(self, _, __, ___) -> None: self.close()
