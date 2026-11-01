@@ -60,27 +60,31 @@ class TMDBClient:
     def __default_key_cb() -> str:  # allows program to load and defer API key request for later
         raise RuntimeError("API key does not exist or is invalid, and no callback was provided")
 
-    # -------- API Access Methods -------- #
+    def query(self, endpoint: str, params: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+        """
+        Performs a raw API query to TMDB
 
-    def get_movie_details(self, movie_id: int) -> dict:
-        return self._query_tmdb(f"movie/{movie_id}")
+        Formal endpoints are not provided by this class, and should instead be called through TMDBGateway.
+        If the request is unauthorized, the client will attempt to request an API key from its callback.
 
-    def search_movies(self, query: str) -> dict:
-        return self._query_tmdb("search/movie", params={"query": query})
-
-    # Attempts a formal request to TMDB using the user's API key, or calling provider if DNE
-    def _query_tmdb(self, endpoint: str, params: Optional[dict[str, Any]] = None) -> dict:
+        :param endpoint: API endpoint to be queried
+        :param params: (Optional) Parameters to be included in the request
+        :return: JSON response payload
+        """
         payload: dict[str, Any] = { self._API_KEY_PARAM: self.__api_key }
         if params is not None: payload = params | payload
+        kwargs: dict[str, Any] = {
+            "timeout": 10,
+            "headers": { "Accept": "application/json" },  # only accept JSON
+            "params": payload
+        }
 
-        args: tuple[str, ...] = (f"{self._BASE_URL}/{endpoint}",)
-        kwargs: dict[str, Any] = { "params": payload, "timeout": 10 }
-
-        response: Response = requests.get(*args, **kwargs)  # api call
+        url: str = f"{self._BASE_URL}/{endpoint.lstrip('/')}"  # leading slash would cause problems
+        response: Response = requests.get(url, **kwargs)  # api call
         if response.status_code == 401:  # unauthorized
             self.__keyring.clear()
             self.__regenerate_api_key(payload)
-            response = requests.get(*args, **kwargs)
+            response = requests.get(url, **kwargs)
             if response.status_code == 401:
                 raise PermissionError("API key unauthorized after renewal")
 
