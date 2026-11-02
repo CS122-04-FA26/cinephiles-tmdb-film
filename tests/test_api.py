@@ -60,6 +60,7 @@ class TestTMDBGateway(unittest.TestCase):
     def test_caching_ability(self) -> None:
         movie_id: int = 120  # lord of the rings: fellowship
         payload: dict[str, Any] = self.gateway.get_movie_details(movie_id)
+        self.assertIn("Lord of the Rings", payload["title"])
         self.client.purge_api_key()  # after this, further api requests will throw exceptions
         cached: dict[str, Any] = self.gateway.get_movie_details(movie_id)
         self.assertEqual(payload, cached)
