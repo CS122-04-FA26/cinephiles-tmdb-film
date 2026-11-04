@@ -17,6 +17,8 @@ from pathlib import Path
 
 from platformdirs import PlatformDirs
 
+type JSO = dict[str, Any]  # JSO => JSON Object
+
 
 class Project:
     NAME: Final[str] = "cinephiles-tmdb-film"

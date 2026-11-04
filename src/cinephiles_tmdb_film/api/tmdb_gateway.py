@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import json
 
-from typing import Any, Optional
+from typing import Optional
 from pathlib import Path
 
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.database.request_cache import RequestCache
-from cinephiles_tmdb_film.utils.constants import Project
+from cinephiles_tmdb_film.utils.constants import Project, JSO
 
 
 class TMDBGateway:
@@ -46,29 +46,29 @@ class TMDBGateway:
         return self.__db_path
 
     @staticmethod
-    def _build_request(endpoint: str, params: Optional[dict[str, Any]] = None) -> str:  # ensures param order
+    def _build_request(endpoint: str, params: Optional[JSO] = None) -> str:  # ensures param order
         if params is None: return endpoint
         # Parameter keys must be sorted, as hashes must remain consistent
         request_params: str = json.dumps(params, sort_keys = True)
         # For a minor speed gain, we would use sha265 hash here instead of RequestCache
         return f"{endpoint}?{request_params}"
 
-    def _cached_query(self, endpoint: str, params: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    def _cached_query(self, endpoint: str, params: Optional[JSO] = None) -> JSO:
         request: str = self._build_request(endpoint, params)
         cached_payload: Optional[str] = self.__cache.get(request)
         if cached_payload is not None:
             return json.loads(cached_payload)  # convert json string back into an object
-        payload: dict[str, Any] = self.__client.query(endpoint, params)
+        payload: JSO = self.__client.query(endpoint, params)
         self.__cache.set(request, json.dumps(payload))
         return payload
 
     # -------- Public API Methods -------- #
 
-    def get_movie_details(self, movie_id: int) -> dict[str, Any]:  # TODO: pydoc method documentation
+    def get_movie_details(self, movie_id: int) -> JSO:  # TODO: pydoc method documentation
         return self._cached_query(f"movie/{movie_id}")
 
-    def search_movies(self, query: str) -> dict[str, Any]:  # TODO: pydoc method documentation
-        params: dict[str, Any] = { "query": query }
+    def search_movies(self, query: str) -> JSO:  # TODO: pydoc method documentation
+        params: JSO = { "query": query }
         return self._cached_query(self._build_request("search/movie", params))
 
     # -------- Context Manager -------- #

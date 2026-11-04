@@ -7,7 +7,7 @@ from pathlib import Path
 from cinephiles_tmdb_film.api.api_key import APIKey
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
-from cinephiles_tmdb_film.utils.constants import Project
+from cinephiles_tmdb_film.utils.constants import Project, JSO
 
 
 class TestTMDBAPI(unittest.TestCase):
@@ -59,8 +59,8 @@ class TestTMDBGateway(unittest.TestCase):
 
     def test_caching_ability(self) -> None:
         movie_id: int = 120  # lord of the rings: fellowship
-        payload: dict[str, Any] = self.gateway.get_movie_details(movie_id)
+        payload: JSO = self.gateway.get_movie_details(movie_id)
         self.assertIn("Lord of the Rings", payload["title"])
         self.client.purge_api_key()  # after this, further api requests will throw exceptions
-        cached: dict[str, Any] = self.gateway.get_movie_details(movie_id)
+        cached: JSO = self.gateway.get_movie_details(movie_id)
         self.assertEqual(payload, cached)
