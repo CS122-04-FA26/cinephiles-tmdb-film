@@ -6,6 +6,7 @@ from pathlib import Path
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.utils.constants import Project
+from cinephiles_tmdb_film.models.data_model import Movie
 
 
 class TestDataClass(unittest.TestCase):
@@ -21,3 +22,11 @@ class TestDataClass(unittest.TestCase):
     def test_data_class_movies(self) -> None:
         response = self.gateway.get_movie_details(27205)  # Inception
         self.assertIn("Inception", response["title"])
+        mov: Movie = Movie.from_dict(response)
+        self.assertEqual(27205, mov.id)
+        self.assertEqual("Inception", mov.title)
+        self.assertIn("idea", mov.overview)
+        self.assertGreater(mov.vote_average, 0)
+
+    def test_data_class_empty(self) -> None:
+        self.assertRaises(TypeError, Movie.from_dict, { })
