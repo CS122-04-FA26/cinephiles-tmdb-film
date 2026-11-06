@@ -31,7 +31,7 @@ class FavoritesRepository:
     _lock: Mutex = Mutex()
     _instance: Optional[FavoritesRepository] = None
 
-    def __new__(cls) -> FavoritesRepository:
+    def __new__(cls, *args, **kwargs) -> FavoritesRepository:
         if cls._instance is None:  # we don't ever want multiple instances of this class
             with cls._lock:  # so we need to use a mutex to ensure we're the only caller
                 if cls._instance is None:  # race condition guard
