@@ -19,6 +19,8 @@ from platformdirs import PlatformDirs
 
 type JSO = dict[str, Any]  # JSO => JSON Object
 
+INF: float = float("inf")
+
 
 class Project:
     NAME: Final[str] = "cinephiles-tmdb-film"

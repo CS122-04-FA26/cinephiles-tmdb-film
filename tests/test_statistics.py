@@ -1,0 +1,36 @@
+
+import unittest
+
+from pathlib import Path
+
+from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
+from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
+from cinephiles_tmdb_film.utils.constants import Project, JSO
+from cinephiles_tmdb_film.models.data_model import Movie
+from cinephiles_tmdb_film.models.statistics.runtime_stat import RuntimeStatistic
+
+
+class TestStatistics(unittest.TestCase):
+    def setUp(self) -> None:
+        self.db_path: Path = Project.cache_root() / "TestStatistics.db"
+        client: TMDBClient = TMDBClient()
+        self.gateway: TMDBGateway = TMDBGateway(client, self.db_path)
+
+    def tearDown(self) -> None:
+        self.gateway.close()
+        self.db_path.unlink(missing_ok = True)
+
+    def test_runtime_statistics(self) -> None:
+        # Godfather, Godfather 2, Once Upon a Time in America, Ben-Hur
+        # Scream, Scream 2, Scream 3, Scream 4, Scream 5, Scream 6
+        movie_ids: list[int] = [ 238, 240, 311, 665, 4232, 4233, 4234, 41446, 646385, 934433 ]
+        movies: list[Movie] = [
+            Movie.from_dict(self.gateway.get_movie_details(e)) for e in movie_ids
+        ]
+        stat: RuntimeStatistic = RuntimeStatistic()
+        self.assertIsNone(stat.get_message())
+        for movie in movies[:-1]:
+            stat.accept(movie)
+            self.assertIsNone(stat.get_message())
+        stat.accept(movies[-1])  # 10th movie makes it eligible for `get_message()` queries
+        self.assertIn("Epic", stat.get_message())
