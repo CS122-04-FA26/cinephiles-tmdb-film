@@ -8,6 +8,7 @@ from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.utils.constants import Project, JSO
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.runtime_stat import RuntimeStatistic
+from cinephiles_tmdb_film.models.statistics.era_stat import EraStatistic
 
 
 class TestStatistics(unittest.TestCase):
@@ -34,3 +35,18 @@ class TestStatistics(unittest.TestCase):
             self.assertIsNone(stat.get_message())
         stat.accept(movies[-1])  # 10th movie makes it eligible for `get_message()` queries
         self.assertIn("Epic", stat.get_message())
+
+    def test_era_statistics(self) -> None:
+        # 12 Angry Men, Singin' in the Rain, North by Northwest, Gladiator,
+        # The Dark Knight, Slumdog Millionaire, No Country for Old Men, 300
+        movie_ids: list[int] = [ 389, 872, 213, 98, 155, 12405, 6977, 1271 ]
+        movies: list[Movie] = [
+            Movie.from_dict(self.gateway.get_movie_details(e)) for e in movie_ids
+        ]
+        stat: EraStatistic = EraStatistic()
+        self.assertIsNone(stat.get_message())
+        for movie in movies[:-1]:
+            stat.accept(movie)
+            self.assertIsNone(stat.get_message())
+        stat.accept(movies[-1])  # 8th movie makes it eligible for `get_message()` queries
+        self.assertIn("Golden", stat.get_message())

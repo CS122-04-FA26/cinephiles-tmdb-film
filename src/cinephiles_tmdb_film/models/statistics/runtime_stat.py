@@ -28,9 +28,9 @@ class _Bucket(Enum):
     EPIC = (150, INF, "Epic")
 
     def __init__(self, min_runtime: float, max_runtime: float, display_name: str):
-        self.min_runtime = min_runtime
-        self.max_runtime = max_runtime
-        self.display_name = display_name
+        self.min_runtime: float = min_runtime
+        self.max_runtime: float = max_runtime
+        self.display_name: str = display_name
 
 
 class RuntimeStatistic(BaseStatistic):
@@ -38,7 +38,7 @@ class RuntimeStatistic(BaseStatistic):
 
     def __init__(self) -> None:
         super().__init__(self._MIN_SAMPLES)
-        self.__counters: Counter = Counter()
+        self.__counters: Counter[_Bucket] = Counter()
 
     def accept(self, movie: Movie) -> None:
         # Don't accept invalid runtimes
@@ -51,7 +51,7 @@ class RuntimeStatistic(BaseStatistic):
     def _get_message(self) -> Optional[str]:
         convergence: Optional[_Bucket] = self._find_convergence()
         if convergence is None: return None
-        return f"You tend to prefer {convergence.display_name} films"
+        return f"You tend to prefer {convergence.display_name}-length films"
 
     # -------- Statistical Analysis -------- #
 
@@ -71,7 +71,7 @@ class RuntimeStatistic(BaseStatistic):
     _DOMINANCE_THRESHOLD: float = 0.3
     _SEPARATION_THRESHOLD: float = 0.15
 
-    _buckets_by_runtime: list[_Bucket] = sorted(_Bucket, key = lambda b: b.min_runtime)
+    _buckets_by_runtime: tuple[_Bucket] = tuple(sorted(_Bucket, key = lambda b: b.min_runtime))
 
     def _classify_by_runtime(self, runtime: float) -> _Bucket:  # uses binary search to find bucket quickly
         index: int = bisect_right(self._buckets_by_runtime, runtime, key = lambda b: b.min_runtime)

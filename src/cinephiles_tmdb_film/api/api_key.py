@@ -16,6 +16,7 @@ from getpass import getpass
 
 from cinephiles_tmdb_film.utils.constants import Project
 
+
 class APIKey:
     __USERNAME: str = "api_key"  # keyring requires a service & username
     __API_KEY_PROMPT_FMT: str = "Enter your {}API Key: "
