@@ -19,7 +19,7 @@ from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic
 from cinephiles_tmdb_film.utils.constants import INF
 
 
-class _Bucket(Enum):
+class _Bucket(Enum):  # low bucket count here to prevent no convergence
     OBSCURE = (-INF, "Obscure/Cult-Classic")
     MAINSTREAM = (6.6, "Mainstream Popular")
     ACCLAIMED = (7.4, "Critically Acclaimed")
