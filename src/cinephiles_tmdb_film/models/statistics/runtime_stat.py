@@ -68,8 +68,8 @@ class RuntimeStatistic(BaseStatistic):
         _Bucket.EPIC: 0.03,
     }
 
-    _DOMINANCE_THRESHOLD: float = 0.3
-    _SEPARATION_THRESHOLD: float = 0.15
+    _DOMINANCE_THRESHOLD: float = 0.3  # Total sample% share the 1st place bucket must have for convergence
+    _SEPARATION_THRESHOLD: float = 0.15  # Total sample% distance 1st & 2nd place buckets must have for convergence
 
     _buckets_by_runtime: tuple[_Bucket] = tuple(sorted(_Bucket, key = lambda b: b.min_runtime))
 

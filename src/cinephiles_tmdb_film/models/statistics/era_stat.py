@@ -96,8 +96,8 @@ class EraStatistic(BaseStatistic):
     def _baseline_distribution(cls) -> dict[_Bucket, float]:
         return { k: cls._calculate_baseline_distribution(k) for k in _Bucket }
 
-    _DOMINANCE_THRESHOLD: float = 0.3
-    _SEPARATION_THRESHOLD: float = 0.15
+    _DOMINANCE_THRESHOLD: float = 0.3  # Total sample% share the 1st place bucket must have for convergence
+    _SEPARATION_THRESHOLD: float = 0.15  # Total sample% distance 1st & 2nd place buckets must have for convergence
 
     _buckets_by_era: tuple[_Bucket] = tuple(sorted(_Bucket, key = lambda b: b.year_range_start))
 

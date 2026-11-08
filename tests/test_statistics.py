@@ -5,6 +5,7 @@ from pathlib import Path
 
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
+from cinephiles_tmdb_film.models.statistics.rating_stat import RatingStatistic
 from cinephiles_tmdb_film.utils.constants import Project, JSO
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.runtime_stat import RuntimeStatistic
@@ -50,3 +51,23 @@ class TestStatistics(unittest.TestCase):
             self.assertIsNone(stat.get_message())
         stat.accept(movies[-1])  # 8th movie makes it eligible for `get_message()` queries
         self.assertIn("Golden", stat.get_message())
+
+    def test_rating_statistics1(self) -> None:
+        # Shawshank Redemption, Casablanca, Citizen Kane, Gone with the Wind, Psycho, Amadeus
+        movie_ids: list[int] = [ 278, 289, 15, 770, 539, 279 ]
+        movies: list[Movie] = [
+            Movie.from_dict(self.gateway.get_movie_details(e)) for e in movie_ids
+        ]
+        stat: RatingStatistic = RatingStatistic()
+        for movie in movies: stat.accept(movie)  # 6th movie makes it eligible for `get_message()` queries
+        self.assertIn("Masterpiece", stat.get_message())
+
+    def test_rating_statistics2(self) -> None:
+        # Scream, Scream 2, Scream 3, Scream 4, Scream 5, Scream 6
+        movie_ids: list[int] = [ 4232, 4233, 4234, 41446, 646385, 934433 ]
+        movies: list[Movie] = [
+            Movie.from_dict(self.gateway.get_movie_details(e)) for e in movie_ids
+        ]
+        stat: RatingStatistic = RatingStatistic()
+        for movie in movies: stat.accept(movie)  # 6th movie makes it eligible for `get_message()` queries
+        self.assertIn("Cult-Classic", stat.get_message())
