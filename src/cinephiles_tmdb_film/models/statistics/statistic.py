@@ -52,7 +52,7 @@ class BaseStatistic(ABC):
         Before said statistical thresholds, `get_message` may return `None`.
 
         Note: `self._samples` must be incremented by one if said sample is
-        valid, unless otherwise handled by a sub-class of `BaseStatistic`.
+        valid, unless otherwise handled by a subclass of `BaseStatistic`.
 
         :param movie: Movie to be processed
         """
