@@ -11,8 +11,10 @@ Created: 2026-11-06
 
 import heapq as heap
 
+from bisect import bisect_right as binary_search
 from abc import ABC, abstractmethod
-from typing import Self, Optional, Generic, TypeVar, Mapping
+from typing import Self, Optional, Generic, TypeVar, Mapping, Iterable
+from enum import Enum
 from collections import Counter
 
 from cinephiles_tmdb_film.models.data_model import Movie
@@ -49,7 +51,8 @@ class BaseStatistic(ABC):
         meaningful assessment can be ascertained through `get_message`.
         Before said statistical thresholds, `get_message` may return `None`.
 
-        Note: `self._samples` must be incremented if an accepted movie is valid.
+        Note: `self._samples` must be incremented by one if said sample is
+        valid, unless otherwise handled by a sub-class of `BaseStatistic`.
 
         :param movie: Movie to be processed
         """
@@ -64,7 +67,7 @@ class BaseStatistic(ABC):
         return self
 
 
-_K = TypeVar("_K")
+_K = TypeVar("_K")  # some key to be counted
 
 
 class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same class over and over, so subclass was made
@@ -141,8 +144,8 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
         if winner is None: return None
         return self._format_message(winner)  # defer format to subclasses
 
-    @classmethod
-    def find_convergence(cls, proportions: Mapping[_K, float],
+    @staticmethod
+    def find_convergence(proportions: Mapping[_K, float],
                          dominance_thresh: float, separation_thresh: float) -> Optional[_K]:
         """
         :param proportions: Proportions of the total score (after baseline) each key occupies
@@ -159,3 +162,53 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
         if (prop_first - prop_second) < separation_thresh: return None  # 1st place does not gap 2nd place enough
 
         return first
+
+
+class BucketEnum(Enum):
+    def __init__(self, lower_bound: float, display_name: str) -> None:
+        """
+        :param lower_bound: Lower domain for keys to be placed into the bucket
+        :param display_name: String representation of the bucket, to be used on `get_message`
+        """
+        self.lower_bound: float = lower_bound
+        self.display_name: str = display_name
+
+
+_B = TypeVar("_B", bound = BucketEnum)
+
+
+class BucketedStatistic(CountingStatistic[_B]):
+    def __init__(self, min_samples: int, buckets: Iterable[_B],
+                 dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None) -> None:
+        """
+        :param min_samples: Sample size which must be met or exceeded before assessments can be queried
+        :param buckets: Bucket enum class (or any iterable of buckets); each needs `lower_bound` & `display_name`
+        :param dominance_thresh: (Optional) Total sample% share the 1st place key must have for convergence
+        :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
+        """
+        super().__init__(min_samples, dominance_thresh, separation_thresh)
+        self._ordered: tuple[_B, ...] = tuple(sorted(buckets, key = lambda b: b.lower_bound))
+        self._bounds: list[float] = [b.lower_bound for b in self._ordered]  # parallel list for bisect
+
+    @abstractmethod
+    def _value(self, movie: Movie) -> Optional[float]:
+        """
+        Classifies a movie into a number, enabling it to be
+        placed into buckets of designated numerical ranges.
+
+        :param movie: Movie to be processed
+        :return: Number for the bucket to classify by, or None to discard sample
+        """
+        pass
+
+    def _classify(self, value: float) -> Optional[_B]:  # selects a bucket for the key
+        index: int = binary_search(self._bounds, value)
+        if index <= 0: return None  # value is out of bounds of all buckets
+        return self._ordered[index - 1]
+
+    def _weights(self, movie: Movie) -> Optional[Mapping[_B, float]]:
+        value: Optional[float] = self._value(movie)  # pick a value from the movie to gauge
+        if value is None: return None  # discard sample
+        bucket: Optional[_B] = self._classify(value)  # find the appropriate bucket
+        if bucket is None: return None  # out of range
+        return { bucket: 1.0 }
