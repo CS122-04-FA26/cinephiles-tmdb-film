@@ -1,6 +1,6 @@
 """
 Project: cinephiles-tmdb-film
-File: runtime_stat.py
+File: rating_stat.py
 Description: Desktop application to help users better understand their
              film preferences using the Movie Database (TMDB) dataset.
 

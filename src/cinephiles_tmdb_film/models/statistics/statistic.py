@@ -9,8 +9,11 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-06
 """
 
+import heapq as heap
+
 from abc import ABC, abstractmethod
-from typing import Self, Optional
+from typing import Self, Optional, Generic, TypeVar, Mapping
+from collections import Counter
 
 from cinephiles_tmdb_film.models.data_model import Movie
 
@@ -59,3 +62,100 @@ class BaseStatistic(ABC):
     def __iadd__(self, other: Movie) -> Self:  # convenience dunder for accept(Movie)
         self.accept(other)
         return self
+
+
+_K = TypeVar("_K")
+
+
+class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same class over and over, so subclass was made
+    _DEFAULT_DOMINANCE_THRESHOLD: float = 0.3
+    _DEFAULT_SEPARATION_THRESHOLD: float = 0.15
+
+    def __init__(self, min_samples: int, dominance_thresh: Optional[float] = None,
+                 separation_thresh: Optional[float] = None) -> None:
+        """
+        :param min_samples: Sample size which must be met or exceeded before assessments can be queried
+        :param dominance_thresh: (Optional) Total sample% share the 1st place key must have for convergence
+        :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
+        """
+        super().__init__(min_samples)
+        if dominance_thresh is None: dominance_thresh = self._DEFAULT_DOMINANCE_THRESHOLD
+        if separation_thresh is None: separation_thresh = self._DEFAULT_SEPARATION_THRESHOLD
+        self._counters: Counter[_K] = Counter()
+        self._dominance_thresh: float = dominance_thresh
+        self._separation_thresh: float = separation_thresh
+
+    @abstractmethod
+    def _weights(self, movie: Movie) -> Optional[Mapping[_K, float]]:
+        """
+        Translates a movie into updating of the internal counters
+
+        Incrementing multiple keys per movie is possible by providing multiple keys.
+        The counting of each key can be individually tweaked with weighted values (deltas).
+
+        Discarding of samples is signified by an empty map or None
+
+        :param movie: Movie to be accepted
+        :return: Which keys to increment & how much weight to increment/decrement by, or None
+        """
+        pass
+
+    @abstractmethod
+    def _format_message(self, converged_key: _K) -> str:
+        """
+        :param converged_key: Dominant key of the set
+        :return: Formatted string, passed to `get_message`
+        """
+        pass
+
+    def accept(self, movie: Movie) -> None:  # _sample incrementation handled automatically
+        weights: Optional[Mapping[_K, float]] = self._weights(movie)
+        # None or empty weights indicate sample is not good enough to be accepted
+        if not weights: return
+        self._samples += 1
+        self._counters.update(weights)  # update by weights
+
+    def _baseline(self, key: _K) -> float:
+        """
+        Overridable method to allow for key proportions to have custom scaling
+
+        Invariant: Baselines of keys must never return zero
+
+        :param key: Key corresponding to its counter instance
+        :return: Non-zero reciprocal scalar applied to the key's counter
+        """
+        return 1.0
+
+    def _proportions(self) -> Mapping[_K, float]:
+        """
+        :return: Translation of keys->score into keys->baseline(score) / sum(scores)
+        """
+        scores: dict[_K, float] = { k: v / self._baseline(k) for k, v in self._counters.items() }
+        total_score: float = sum(scores.values())
+        if total_score == 0: return dict()  # DIV/0 protection
+        return { k: v / total_score for k, v in scores.items() }
+
+    def _get_message(self) -> Optional[str]:
+        winner: Optional[_K] = self.find_convergence(
+            self._proportions(), self._dominance_thresh, self._separation_thresh)
+        if winner is None: return None
+        return self._format_message(winner)  # defer format to subclasses
+
+    @classmethod
+    def find_convergence(cls, proportions: Mapping[_K, float],
+                         dominance_thresh: float, separation_thresh: float) -> Optional[_K]:
+        """
+        :param proportions: Proportions of the total score (after baseline) each key occupies
+        :param dominance_thresh: Total sample% share the 1st place key must have for convergence
+        :param separation_thresh: Total sample% gap 1st & 2nd place keys must have for convergence
+        :return: Key in which the scores converge onto as the dominant key of the set
+        """
+        if not proportions: return None  # no data
+        if len(proportions) == 1: return next(iter(proportions))  # one element is automatically dominant
+        first, second = heap.nlargest(2, proportions, key = lambda k: proportions[k])  # grab the two leaders
+        prop_first: float = proportions[first]
+        if prop_first < dominance_thresh: return None  # 1st place is not dominant enough
+        prop_second: float = proportions[second]
+        if (prop_first - prop_second) < separation_thresh: return None  # 1st place does not gap 2nd place enough
+
+        return first
