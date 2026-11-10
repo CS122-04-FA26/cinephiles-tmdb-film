@@ -5,6 +5,7 @@ from pathlib import Path
 
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
+from cinephiles_tmdb_film.models.statistics.genre_stat import GenreStatistic
 from cinephiles_tmdb_film.models.statistics.rating_stat import RatingStatistic
 from cinephiles_tmdb_film.utils.constants import Project, JSO
 from cinephiles_tmdb_film.models.data_model import Movie
@@ -34,7 +35,7 @@ class TestStatistics(unittest.TestCase):
         for movie in movies[:-1]:
             stat.accept(movie)
             self.assertIsNone(stat.get_message())
-        stat.accept(movies[-1])  # 10th movie makes it eligible for `get_message()` queries
+        stat.accept(movies[-1])
         self.assertIn("Epic", stat.get_message())
 
     def test_era_statistics(self) -> None:
@@ -49,7 +50,7 @@ class TestStatistics(unittest.TestCase):
         for movie in movies[:-1]:
             stat.accept(movie)
             self.assertIsNone(stat.get_message())
-        stat.accept(movies[-1])  # 8th movie makes it eligible for `get_message()` queries
+        stat.accept(movies[-1])
         self.assertIn("Golden", stat.get_message())
 
     def test_rating_statistics1(self) -> None:
@@ -59,7 +60,7 @@ class TestStatistics(unittest.TestCase):
             Movie.from_dict(self.gateway.get_movie_details(e)) for e in movie_ids
         ]
         stat: RatingStatistic = RatingStatistic()
-        for movie in movies: stat.accept(movie)  # 6th movie makes it eligible for `get_message()` queries
+        for movie in movies: stat.accept(movie)
         self.assertIn("Masterpiece", stat.get_message())
 
     def test_rating_statistics2(self) -> None:
@@ -69,5 +70,15 @@ class TestStatistics(unittest.TestCase):
             Movie.from_dict(self.gateway.get_movie_details(e)) for e in movie_ids
         ]
         stat: RatingStatistic = RatingStatistic()
-        for movie in movies: stat.accept(movie)  # 6th movie makes it eligible for `get_message()` queries
+        for movie in movies: stat.accept(movie)
         self.assertIn("Cult-Classic", stat.get_message())
+
+    def test_genre_statistics(self) -> None:
+        # Who Framed Roger Rabbit, Se7en, Gone Girl, Total Recall, Knives Out, The Ring
+        movie_ids: list[int] = [ 856, 807, 210577, 861, 546554, 565 ]
+        movies: list[Movie] = [
+            Movie.from_dict(self.gateway.get_movie_details(e)) for e in movie_ids
+        ]
+        stat: GenreStatistic = GenreStatistic()
+        for movie in movies: stat.accept(movie)
+        self.assertIn("Mystery", stat.get_message())
