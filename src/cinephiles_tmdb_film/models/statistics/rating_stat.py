@@ -26,7 +26,7 @@ class RatingStatistic(BucketedStatistic[_RatingBucket]):
     _MIN_SAMPLES: int = 6
     _MIN_SCORE_COUNT: int = 250  # number of users required to rate the film in order for sample to count
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(self._MIN_SAMPLES, _RatingBucket)
 
     def _value(self, movie: Movie) -> Optional[float]:
