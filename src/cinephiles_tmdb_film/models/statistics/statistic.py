@@ -13,11 +13,13 @@ import heapq as heap
 
 from bisect import bisect_right as binary_search
 from abc import ABC, abstractmethod
-from typing import Self, Optional, Generic, TypeVar, Mapping, Iterable
+from typing import Self, Optional, Generic, TypeVar, Mapping, Iterable, final
 from enum import Enum
 from collections import Counter
+from itertools import islice as take
 
 from cinephiles_tmdb_film.models.data_model import Movie
+from cinephiles_tmdb_film.utils.util import require_percentage
 
 
 class BaseStatistic(ABC):
@@ -82,11 +84,11 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
         :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
         """
         super().__init__(min_samples)
-        if dominance_thresh is None: dominance_thresh = self._DEFAULT_DOMINANCE_THRESHOLD
-        if separation_thresh is None: separation_thresh = self._DEFAULT_SEPARATION_THRESHOLD
         self._counters: Counter[_K] = Counter()
-        self._dominance_thresh: float = dominance_thresh
-        self._separation_thresh: float = separation_thresh
+        self._dominance_thresh: float = self._DEFAULT_DOMINANCE_THRESHOLD \
+            if dominance_thresh is None else require_percentage(dominance_thresh)
+        self._separation_thresh: float = self._DEFAULT_SEPARATION_THRESHOLD \
+            if separation_thresh is None else require_percentage(separation_thresh)
 
     @abstractmethod
     def _weights(self, movie: Movie) -> Optional[Mapping[_K, float]]:
@@ -162,6 +164,46 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
         if (prop_first - prop_second) < separation_thresh: return None  # 1st place does not gap 2nd place enough
 
         return first
+
+
+class DecayedStatistic(CountingStatistic[_K]):
+    _DEFAULT_DECAY_RATE: float = 0.5  # each score drops half in value of the last
+
+    def __init__(self, min_samples: int,
+                 dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None,
+                 decay_factor: Optional[float] = None, max_elements: Optional[int] = None) -> None:
+        """
+        :param min_samples: Sample size which must be met or exceeded before assessments can be queried
+        :param dominance_thresh: (Optional) Total sample% share the 1st place key must have for convergence
+        :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
+        :param decay_factor: (Optional) Exponential rate of decay of subsequent elements (default: half)
+        :param max_elements: (Optional) Maximum number of elements to be scored (default: unlimited)
+        """
+        super().__init__(min_samples, dominance_thresh, separation_thresh)
+        self._decay_factor: float = self._DEFAULT_DECAY_RATE if\
+            decay_factor is None else require_percentage(decay_factor)
+        if max_elements is not None and max_elements <= 0:
+            raise ValueError(f"max elements must be positive: {max_elements}")
+        self._max_elements: Optional[int] = max_elements
+
+    @abstractmethod
+    def _elements(self, movie: Movie) -> Optional[Iterable[_K]]:
+        """
+        :param movie: Movie to be processed
+        :return: Keys in order of significance (most to least), None or empty to discard
+        """
+        pass
+
+    @final
+    def _weights(self, movie: Movie) -> Optional[Mapping[_K, float]]:
+        elements: Optional[Iterable[_K]] = self._elements(movie)
+        if not elements: return None  # discard sample
+        unique: dict[_K, None] = dict.fromkeys(elements)
+        if not unique: return None  # empty sample
+        keys: list[_K] = list(unique if self._max_elements is None else take(unique, self._max_elements))
+        scores: list[float] = [self._decay_factor ** i for i in range(len(keys))]
+        total_score: float = sum(scores)
+        return { k: s / total_score for k, s in zip(keys, scores) }  # proportions
 
 
 class BucketEnum(Enum):
