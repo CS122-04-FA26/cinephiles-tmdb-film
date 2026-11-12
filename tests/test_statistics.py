@@ -6,11 +6,11 @@ from pathlib import Path
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic
-from cinephiles_tmdb_film.models.statistics.cast_stat import ActorStatistic, ActressStatistic
-from cinephiles_tmdb_film.models.statistics.genre_stat import GenreStatistic
-from cinephiles_tmdb_film.models.statistics.rating_stat import RatingStatistic
-from cinephiles_tmdb_film.models.statistics.runtime_stat import RuntimeStatistic
-from cinephiles_tmdb_film.models.statistics.era_stat import EraStatistic
+from cinephiles_tmdb_film.models.statistics.entities.cast_stat import ActorStatistic, ActressStatistic
+from cinephiles_tmdb_film.models.statistics.metrics.genre_stat import GenreStatistic
+from cinephiles_tmdb_film.models.statistics.metrics.rating_stat import RatingStatistic
+from cinephiles_tmdb_film.models.statistics.metrics.runtime_stat import RuntimeStatistic
+from cinephiles_tmdb_film.models.statistics.metrics.era_stat import EraStatistic
 from cinephiles_tmdb_film.utils.constants import Project
 from cinephiles_tmdb_film.models.data_model import Movie
 
