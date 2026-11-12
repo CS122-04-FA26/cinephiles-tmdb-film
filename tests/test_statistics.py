@@ -5,6 +5,7 @@ from pathlib import Path
 
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
+from cinephiles_tmdb_film.models.statistics.cast_stat import ActorStatistic, ActressStatistic
 from cinephiles_tmdb_film.models.statistics.genre_stat import GenreStatistic
 from cinephiles_tmdb_film.models.statistics.rating_stat import RatingStatistic
 from cinephiles_tmdb_film.utils.constants import Project, JSO
@@ -82,3 +83,19 @@ class TestStatistics(unittest.TestCase):
         stat: GenreStatistic = GenreStatistic()
         for movie in movies: stat.accept(movie)
         self.assertIn("Mystery", stat.get_message())
+
+    def test_cast_statistics(self) -> None:
+        # Titanic, Killers of the Flower Moon, Django Unchained, Shutter Island
+        # The Departed, Catch Me If You Can, Inception, Don't Look Up
+        # Passengers, Silver Linings Playbook, The Hunger Games, Primetime
+        movie_ids: list[int] = [ 597, 466420, 68718, 11324, 1422, 640, 27205,
+                                 646380, 274870, 82693, 70160, 1375441 ]
+        movies: list[Movie] = [
+            Movie.from_dict(self.gateway.get_movie_details(e)) for e in movie_ids
+        ]
+        actor_stat, actress_stat = ActorStatistic(), ActressStatistic()
+        for movie in movies:
+            for stat in (actor_stat, actress_stat):
+                stat.accept(movie)
+        self.assertIn("Leonardo DiCaprio", actor_stat.get_message())
+        self.assertIn("Jennifer Lawrence", actress_stat.get_message())
