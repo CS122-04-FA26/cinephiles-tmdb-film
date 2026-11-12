@@ -47,6 +47,6 @@ class Movie(DataModel):
     release_date: str  # YYYY-MM-DD string format
     original_language: str  # ISO 639-1 language code (e.g. "fr", "ko")
     genres: list[JSO]  # "genres [ { "id": int, "name": str } ]
-    credits: JSO  # "credits" { "cast": list[JSO], "crew": list[JSO] }
-    keywords: JSO  # "keywords" { "keywords": list[JSO] }
+    credits: dict[str, JSO]  # "credits" { "cast": list[JSO], "crew": list[JSO] }
+    keywords: dict[str, JSO]  # "keywords" { "keywords": list[JSO] }
     poster_path: str  # (e.g. "/path_to_poster.jpg") e.x. usage: https://image.tmdb.org/t/p/w500/poster_path

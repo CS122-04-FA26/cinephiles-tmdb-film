@@ -7,6 +7,7 @@ from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic
 from cinephiles_tmdb_film.models.statistics.entities.cast_stat import ActorStatistic, ActressStatistic
+from cinephiles_tmdb_film.models.statistics.entities.director_stat import DirectorStatistic
 from cinephiles_tmdb_film.models.statistics.metrics.genre_stat import GenreStatistic
 from cinephiles_tmdb_film.models.statistics.metrics.rating_stat import RatingStatistic
 from cinephiles_tmdb_film.models.statistics.metrics.runtime_stat import RuntimeStatistic
@@ -87,3 +88,10 @@ class TestStatistics(unittest.TestCase):
         self._assert_message(ActorStatistic(), [
             161, 163, 298, 2501, 2502, 2503, 286217,
             489, 1422, 857, 157336, 284053 ], "Matt Damon")
+
+    def test_director_statistics_1(self) -> None:
+        # Batman Begins, The Dark Knight, The Dark Knight Rises, The Thin Red Line
+        # 12 Years a Slave, Reservoir Dogs, The Italian Job, The Grand Budapest Hotel
+        self._assert_message(DirectorStatistic(), [
+            272, 155, 49026, 8741, 76203, 500, 9654, 120467
+        ], "Christopher Nolan")
