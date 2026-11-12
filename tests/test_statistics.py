@@ -85,5 +85,5 @@ class TestStatistics(unittest.TestCase):
         # The Bourne Supremacy, The Bourne Ultimatum, The Martian, Good Will Hunting
         # The Departed, Saving Private Ryan, Interstellar, Thor: Ragnarok
         self._assert_message(ActorStatistic(), [
-            161, 163, 298, 2501, 2502, 2503, 286217, 489, 1422, 857, 157336, 284053
-        ], "Matt Damon")
+            161, 163, 298, 2501, 2502, 2503, 286217,
+            489, 1422, 857, 157336, 284053 ], "Matt Damon")
