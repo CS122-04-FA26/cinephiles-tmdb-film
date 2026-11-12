@@ -25,7 +25,7 @@ class _EraBucket(BucketEnum):
     NEW_AGE_HOLLYWOOD = (1960, "New Age Hollywood")
     BLOCKBUSTER = (1980, "Blockbuster")
     DIGITAL = (2000, "Digital")
-    CONTEMPORARY = (2020, "Contemporary")
+    CONTEMPORARY = (2015, "Contemporary")
 
 
 class EraStatistic(BucketedStatistic[_EraBucket]):

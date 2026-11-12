@@ -28,7 +28,7 @@ class BaseStatistic(ABC):
         :param min_samples: Sample size which must be met or exceeded before assessments can be queried
         """
         self._min_samples: int = min_samples
-        self._samples: int = 0
+        self._samples: int = 0  # direct subclasses must mutate this value
 
     def get_message(self) -> Optional[str]:
         """
@@ -76,8 +76,8 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
     _DEFAULT_DOMINANCE_THRESHOLD: float = 0.3
     _DEFAULT_SEPARATION_THRESHOLD: float = 0.15
 
-    def __init__(self, min_samples: int, dominance_thresh: Optional[float] = None,
-                 separation_thresh: Optional[float] = None) -> None:
+    def __init__(self, min_samples: int,
+                 dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None) -> None:
         """
         :param min_samples: Sample size which must be met or exceeded before assessments can be queried
         :param dominance_thresh: (Optional) Total sample% share the 1st place key must have for convergence
@@ -167,7 +167,7 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
 
 
 class DecayedStatistic(CountingStatistic[_K]):
-    _DEFAULT_DECAY_RATE: float = 0.5  # each score drops half in value of the last
+    _DEFAULT_DECAY_FACTOR: float = 0.5  # each score drops half in value of the last
 
     def __init__(self, min_samples: int,
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None,
@@ -180,7 +180,7 @@ class DecayedStatistic(CountingStatistic[_K]):
         :param max_elements: (Optional) Maximum number of elements to be scored (default: unlimited)
         """
         super().__init__(min_samples, dominance_thresh, separation_thresh)
-        self._decay_factor: float = self._DEFAULT_DECAY_RATE if\
+        self._decay_factor: float = self._DEFAULT_DECAY_FACTOR if\
             decay_factor is None else require_percentage(decay_factor)
         if max_elements is not None and max_elements <= 0:
             raise ValueError(f"max elements must be positive: {max_elements}")

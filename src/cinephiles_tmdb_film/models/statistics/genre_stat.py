@@ -34,7 +34,7 @@ class GenreStatistic(DecayedStatistic[str]):
     def __init__(self) -> None:
         super().__init__(self._MIN_SAMPLES, self._DOMINANCE_THRESHOLD, self._SEPARATION_THRESHOLD)
 
-    def _elements(self, movie: Movie) -> Optional[Iterable[_K]]:
+    def _elements(self, movie: Movie) -> Optional[Iterable[str]]:
         return (g["name"] for g in movie.genres)
 
     def _format_message(self, converged_key: str) -> str:
