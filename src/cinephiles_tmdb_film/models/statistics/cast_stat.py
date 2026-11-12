@@ -9,8 +9,7 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-11
 """
 
-from typing import Optional, Iterable, Callable, Mapping
-from itertools import islice as take
+from typing import Optional, Iterable, Mapping
 
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.statistic import DecayedStatistic
@@ -30,7 +29,7 @@ class CastStatistic(DecayedStatistic[str]):
     # With this in mind, we can use exponential decay to reduce the weights
     # of latter cast members, while increasing the weight of frontrunners.
     _DEFAULT_DECAY_FACTOR: float = 0.75
-    _DEFAULT_MAX_ELEMENTS: int = 10
+    _DEFAULT_MAX_ELEMENTS: int = 12
 
     def __init__(self, min_samples: Optional[int] = None,
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None,
@@ -65,7 +64,7 @@ class CastStatistic(DecayedStatistic[str]):
 
 class ActressStatistic(CastStatistic):
     _SUBJECT_NAME: str = "actress"
-    _DEFAULT_MAX_ELEMENTS = 4  # number of women in leading roles is moderately lower
+    _DEFAULT_MAX_ELEMENTS = 6  # number of women in leading roles is moderately lower
 
     def _filter(self, cast: Iterable[Mapping[str, JSO]]) -> Iterable[Mapping[str, JSO]]:
         return (c for c in cast if c[self._GENDER_KEY] == 1)  # TMDB: 1 = female
@@ -73,7 +72,7 @@ class ActressStatistic(CastStatistic):
 
 class ActorStatistic(CastStatistic):
     _SUBJECT_NAME: str = "actor"
-    _DEFAULT_MAX_ELEMENTS = 6  # number of men in leading roles is moderately higher
+    _DEFAULT_MAX_ELEMENTS = 8  # number of men in leading roles is moderately higher
 
     def _filter(self, cast: Iterable[Mapping[str, Any]]) -> Iterable[Mapping[str, Any]]:
         return (c for c in cast if c[self._GENDER_KEY] == 2)  # TMDB: 2 = male
