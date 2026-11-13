@@ -9,7 +9,7 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-12
 """
 
-from typing import Mapping, Any, Iterator
+from typing import Mapping, Iterator, Optional
 
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.database.favorites import FavoritesRepository
@@ -21,28 +21,32 @@ from cinephiles_tmdb_film.models.statistics.metrics.genre_stat import GenreStati
 from cinephiles_tmdb_film.models.statistics.metrics.rating_stat import RatingStatistic
 from cinephiles_tmdb_film.models.statistics.metrics.runtime_stat import RuntimeStatistic
 from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic
-from cinephiles_tmdb_film.utils.constants import JSO
 
 _StatClass = type[BaseStatistic]
 _StatRegistry = Mapping[_StatClass, BaseStatistic]
 
 
+class _MovieMap(dict[int, Movie]):
+    def __init__(self, gateway: TMDBGateway) -> None:
+        super().__init__()
+        self.__gateway: TMDBGateway = gateway
+
+    def __missing__(self, key: int) -> Movie:  # requests any movie we don't know about
+        movie: Movie = Movie.from_dict(self.__gateway.get_movie_details(key))
+        self[key] = movie
+        return movie
+
+
 class FavoritesManager:
     def __init__(self, gateway: TMDBGateway) -> None:
+        """
+        :param gateway: Gateway instance for requests
+        """
         self.__favorites: FavoritesRepository = FavoritesRepository()
-        self.__movies: set[Movie] = set()
-        self.__gateway: TMDBGateway = gateway
+        self.__map: _MovieMap = _MovieMap(gateway)
         self.__stats: _StatRegistry = self.create_statistics()
-
-    def load(self) -> None:
-        """
-        Loads and instantiates movies & statistics from the storage medium
-        """
-        if self.__movies: return  # protect against repeated calls
         for movie_id in self.__favorites:
-            movie: Movie = self._movie_by_id(movie_id)
-            self.__movies.add(movie)
-            self._update_stats(movie)
+            self._update_stats(self.__map[movie_id])
 
     def add(self, movie: int | Movie) -> None:
         """
@@ -53,12 +57,12 @@ class FavoritesManager:
         if isinstance(movie, int):
             if movie in self.__favorites: return
             self.__favorites.add(movie)
-            movie = self._movie_by_id(movie)
+            self._update_stats(self.__map[movie])
         else:
-            if movie in self.__movies: return
+            if movie.id in self.__favorites: return
             self.__favorites.add(movie.id)
-        self.__movies.add(movie)
-        self._update_stats(movie)
+            self.__map[movie.id] = movie
+            self._update_stats(movie)
 
     def remove(self, movie: int | Movie) -> bool:
         """
@@ -67,17 +71,20 @@ class FavoritesManager:
         :param movie: Movie to be removed, by ref or id
         :return: True, if the movie was removed
         """
-        if isinstance(movie, int):
-            if not self.__favorites.remove(movie): return False
-            movie = self._movie_by_id(movie)
-        else:
-            if movie not in self.__movies: return False
-            self.__favorites.remove(movie.id)
-        self.__movies.remove(movie)
-        # Deleting forces us to rebuild stats
+        if isinstance(movie, Movie): movie = movie.id
+        if not self.__favorites.remove(movie): return False
         self.__stats = self.create_statistics()
-        for m in self.__movies: self._update_stats(m)
+        for movie_id in self.__favorites:  # Deleting forces us to rebuild stats
+            self._update_stats(self.__map[movie_id])
         return True
+
+    def get_messages(self) -> Mapping[_StatClass, Optional[str]]:
+        """
+        :return: Map of stat type to the current evaluation of the statistic
+        """
+        return {
+            k: v.get_message() for k, v in self.__stats.items()
+        }
 
     @staticmethod
     def create_statistics() -> _StatRegistry:
@@ -97,19 +104,15 @@ class FavoritesManager:
         }
 
     def _update_stats(self, movie: Movie) -> None:
-        for stat in self.__stats.values():
-            stat += movie
-
-    def _movie_by_id(self, movie_id: int) -> Movie:  # TODO: possibly error check here
-        jso: JSO = self.__gateway.get_movie_details(movie_id)
-        return Movie.from_dict(jso)
+        for stat in self.__stats.values(): stat += movie
 
     # -------- Dunders -------- #
-    def __iter__(self) -> Iterator[Movie]: return self.__movies.__iter__()
-    def __len__(self) -> int: return len(self.__movies)
-    def __bool__(self) -> bool: return bool(self.__movies)
+    def __iter__(self) -> Iterator[Movie]:
+        return (self.__map[e] for e in self.__favorites)
+    def __len__(self) -> int: return len(self.__favorites)
+    def __bool__(self) -> bool: return bool(self.__favorites)
 
-    def __contains__(self, item: Any) -> bool:
+    def __contains__(self, item: int | Movie) -> bool:
         if type(item) == int:
             return item in self.__favorites
-        return item in self.__movies
+        return item.id in self.__favorites
