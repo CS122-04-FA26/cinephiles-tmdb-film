@@ -54,13 +54,29 @@ class FavoritesRepository:
         """
         Adds a favorite movie to the repository, automatically saving on each new element
 
-        :param movie_id:  Unique TMDB ID corresponding of the movie
+        :param movie_id: Unique TMDB ID corresponding to the movie
         """
         with self._lock:  # we might as well re-use the mutex to establish thread safety
             if movie_id not in self._movie_ids:
                 self._movie_ids.add(movie_id)
-                self.__temp_path.write_text(json.dumps(list(self._movie_ids)))
-                self.__temp_path.replace(self.__json_path)
+                self._save()  # save on each modification
+
+    def remove(self, movie_id: int) -> bool:
+        """
+        Removes a favorite movie from the repository, automatically saving on removal
+
+        :param movie_id: Unique TMDB ID corresponding to the movie
+        :return: True if the movie was removed
+        """
+        with self._lock:
+            if movie_id not in self._movie_ids: return False
+            self._movie_ids.remove(movie_id)
+            self._save()  # save on each modification
+        return True
+
+    def _save(self) -> None:  # saves the file to the storage medium
+        self.__temp_path.write_text(json.dumps(list(self._movie_ids)))
+        self.__temp_path.replace(self.__json_path)
 
     @property
     def path(self) -> Path:

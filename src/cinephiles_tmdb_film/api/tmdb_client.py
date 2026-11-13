@@ -13,7 +13,7 @@ import requests
 
 from requests import Response
 
-from typing import Any, Optional, Callable
+from typing import Optional, Callable
 
 from cinephiles_tmdb_film.api.api_key import APIKey
 from cinephiles_tmdb_film.utils.throttle import Throttle

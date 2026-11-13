@@ -64,7 +64,13 @@ class TMDBGateway:
 
     # -------- Public API Methods -------- #
 
-    def get_movie_details(self, movie_id: int) -> JSO:  # TODO: pydoc method documentation
+    def get_movie_details(self, movie_id: int) -> JSO:
+        """
+        Endpoint Information: https://developer.themoviedb.org/reference/movie-details
+
+        :param movie_id: TMDB unique movie ID
+        :return: JSON instance payload
+        """
         return self._cached_query(f"movie/{movie_id}", {
             "append_to_response": "credits,keywords"  # TMDB offers credits & keywords on this endpoint if we ask
         })
