@@ -7,7 +7,7 @@ name = "cinephiles-tmdb-film"
 version = "1.0.0"
 description = "Desktop application, written in Python, used to help users better understand their film preferences, utilizing the Movie Database (TMDB) dataset."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 authors = [
     { name = "Kevin Tyrrell" },
     { name = "Shruthi Raghavan" }

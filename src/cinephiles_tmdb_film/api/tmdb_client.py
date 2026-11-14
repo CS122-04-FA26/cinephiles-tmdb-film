@@ -62,16 +62,16 @@ class TMDBClient:
         APIKey.set(key)
         params[self._API_KEY_PARAM] = key
 
-    def _make_query(self, endpoint: str, params: Optional[JSO] = None) -> tuple[str, JSO]:
+    def _make_query(self, endpoint: str, params: Optional[JSO] = None) -> tuple[str, JSO, JSO]:
         url: str = f"{self._BASE_URL}/{endpoint.lstrip('/')}"  # leading slash would cause problems
-        payload: JSO = { self._API_KEY_PARAM: self.__api_key }  # could be an issue if api_key is None
+        payload: JSO = { self._API_KEY_PARAM: self.__api_key }
         if params is not None: payload = params | payload
         kwargs: JSO = {
             "timeout": 10,
             "headers": { "Accept": "application/json" },  # only accept JSON
             "params": payload
         }
-        return url, kwargs
+        return url, kwargs, payload
 
     def _request(self, url: str, kwargs: JSO, fallback: Callable[[], Response]) -> Response:
         self.__throttle.tick()  # throttle api requests
@@ -89,7 +89,7 @@ class TMDBClient:
         :param params: (Optional) Parameters to be included in the request
         :return: JSON response payload
         """
-        url, kwargs = self._make_query(endpoint, params)
+        url, kwargs, params = self._make_query(endpoint, params)
         def renew_request() -> Response:  # fallback in case of 401
             self._regenerate_api_key(params)
             return self._request(url, kwargs, self._invalid_key_cb)
