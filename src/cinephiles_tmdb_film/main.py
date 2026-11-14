@@ -12,6 +12,7 @@ Created: 2026-10-23
 from sys import argv
 
 from cinephiles_tmdb_film.api.api_key import APIKey
+from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.utils.constants import Project
 
 def init_api_key() -> None:
@@ -21,9 +22,9 @@ def init_api_key() -> None:
     print(f"API Key Loaded: {key}")
 
 def main(*args) -> None:  # entry-point
-    print(Project.cache_root())
-    print(Project.resource_root())
-    print(Project.storage_root())
+    key: APIKey = APIKey()
+    key.clear()
+    api: TMDBClient = TMDBClient(key_provider_cb = APIKey.prompt)
 
     # Temporary call to input your API key
     # init_api_key()

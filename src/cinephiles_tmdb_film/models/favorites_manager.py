@@ -38,6 +38,9 @@ class _MovieMap(dict[int, Movie]):
 
 
 class FavoritesManager:
+    # Note: This class should live on the worker thread,
+    # as it is prone to constant throttling from the API.
+
     def __init__(self, gateway: TMDBGateway) -> None:
         """
         :param gateway: Gateway instance for requests

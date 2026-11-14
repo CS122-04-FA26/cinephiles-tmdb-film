@@ -33,11 +33,10 @@ class TMDBClient:
         :param key_provider_cb: (Optional) Callback to retrieve the user's API key, if needed
         :param throttle: (Optional) Throttle mediating frequency of requests
         """
-        self.__keyring: APIKey = APIKey()
         if api_key is not None:
-            self.__keyring.set(api_key)
+            APIKey.set(api_key)
             self.__api_key: Optional[str] = api_key
-        else: self.__api_key: Optional[str] = self.__keyring.get()
+        else: self.__api_key: Optional[str] = APIKey.get()
         self.__key_provider_cb: Callable[[], str] = key_provider_cb or self._key_missing_cb
         self.__throttle: Throttle = throttle or self._create_default_throttle()
 
@@ -54,13 +53,13 @@ class TMDBClient:
         Redacts the current API key. Further requests will use the callback.
         """
         self.__api_key = None
-        self.__keyring.clear()
+        APIKey.clear()
 
     def _regenerate_api_key(self, params: JSO) -> None:
-        self.__keyring.clear()  # current key is useless
+        APIKey.clear()  # current key is useless
         key: str = self.__key_provider_cb()
         self.__api_key = key
-        self.__keyring.set(key)
+        APIKey.set(key)
         params[self._API_KEY_PARAM] = key
 
     def _make_query(self, endpoint: str, params: Optional[JSO] = None) -> tuple[str, JSO]:
