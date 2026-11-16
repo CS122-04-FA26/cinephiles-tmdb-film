@@ -14,12 +14,16 @@ import sys
 from typing import Final
 from functools import cache
 from pathlib import Path
+from secrets import randbits
 
 from platformdirs import PlatformDirs
 
-type JSO = dict[str, Any]  # JSO => JSON Object
+# SEED: int = randbits(64)  # uncomment this to use a random seed
+SEED: int = 529182339101  # uncomment this to use a predictable seed
 
 INF: float = float("inf")
+
+type JSO = dict[str, Any]  # JSO => JSON Object
 
 
 class Project:

@@ -13,6 +13,7 @@ from sys import argv, stderr, exit
 
 from cinephiles_tmdb_film.api.api_key import APIKey
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
+from cinephiles_tmdb_film.feed.discovery import Discovery
 
 
 def initialize_tmdb_client() -> TMDBClient:
@@ -34,6 +35,9 @@ def initialize_tmdb_client() -> TMDBClient:
 def main(*args) -> None:  # entry-point
     # APIKey.clear()  # Note: un-comment this for the next run-time to reset your API key
     api: TMDBClient = initialize_tmdb_client()  # guaranteed configured & ready for queries
+
+    disc: Discovery = Discovery()
+    print("Done" )
 
 
 if __name__ == "__main__":
