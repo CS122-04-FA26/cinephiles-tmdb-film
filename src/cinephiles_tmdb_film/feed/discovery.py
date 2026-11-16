@@ -16,7 +16,7 @@ from enum import Enum
 from datetime import datetime
 from itertools import product
 from math import ceil
-from collections import deque
+from collections import deque, defaultdict
 
 from cinephiles_tmdb_film.database.favorites import FavoritesRepository
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
@@ -159,13 +159,47 @@ class DiscoveryPool:
                  capacity: Optional[int] = None,
                  low_cap_thresh: Optional[float] = None, high_cap_thresh: Optional[float] = None) -> None:
         unique_combos: list[_DiscoverType] = list(product(_TMDBSort, _TMDBGenre, _TMDBPeriod))
+        # -------- Discovery Pool -------- #
+        self.__buckets: defaultdict[_TMDBGenre, list[int]] = defaultdict(list)
+        self.__pool_movies: set[int]  # here just for easy updating of len()
+        self.__capacity: CapacityPolicy = self._init_movie_capacity(capacity, low_cap_thresh, high_cap_thresh)
+        # -------- API Request Controls -------- #
         self.__gateway: TMDBGateway = gateway
-        self.__favorites: FavoritesManager | FavoritesRepository = favorites
         self.__lenses: Deck[_DiscoverType] = Deck(unique_combos, RANDOM)  # variations of discovery requests
         self.__pages: dict[_DiscoverType, int] = dict()  # indicates how many pages have valid data for each request
-        self.__capacity: CapacityPolicy = self._init_movie_capacity(capacity, low_cap_thresh, high_cap_thresh)
-        self.__genre_limit: int = ceil(self.__capacity.capacity / len(_TMDBGenre) * self._GENRE_CAPACITY_TOLERANCE)
+        # -------- Movie Exclusion Mechanisms -------- #
         self.__seen_cache: SlidingWindowCache = SlidingWindowCache(self._RECENCY_BARRIER)
+        self.__favorites: FavoritesManager | FavoritesRepository = favorites
+
+    def fill(self) -> None:
+        if self.full: return
+
+
+    def pour(self) -> list[int]:
+        while not self.healthy: self.fill()  # pool is almost empty, fill up to minimum
+        if not self.full: self.fill()  # passively trickle water into the pool
+        pass
+
+    def _get_next_lens(self) -> _DiscoverType:
+        while True:
+            lens: _DiscoverType = self.__lenses.draw()
+            genre: _TMDBGenre = lens[1]
+            bucket: list[int] = self.__buckets[genre]
+            # TODO
+
+    @property
+    def full(self) -> bool:
+        """
+        :return: True if the pool should not accept any additional films
+        """
+        return len(self.__pool_movies) >= self.__capacity.high_capacity
+
+    @property
+    def healthy(self) -> bool:
+        """
+        :return: True if the pool has a bare minimum amount of films
+        """
+        return len(self.__pool_movies) >= self.__capacity.low_capacity
 
     def _init_movie_capacity(self, capacity: Optional[int] = None, low_thresh: Optional[float] = None,
                              high_thresh: Optional[float] = None) -> CapacityPolicy:
@@ -174,17 +208,3 @@ class DiscoveryPool:
             self._DEFAULT_LOW_CAP_THRESH if low_thresh is None else require_percentage(low_thresh),
             self._DEFAULT_HIGH_CAP_THRESH if high_thresh is None else require_percentage(high_thresh)
         )
-
-    @property
-    def full(self) -> bool:
-        """
-        :return:
-        """
-        pass
-
-    @property
-    def healthy(self) -> bool:
-        """
-        :return:
-        """
-        pass

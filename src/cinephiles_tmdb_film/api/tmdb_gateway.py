@@ -75,18 +75,20 @@ class TMDBGateway:
             "append_to_response": "credits,keywords"  # TMDB offers credits & keywords on this endpoint if we ask
         })
 
-    def discover_movies(self, query: str) -> JSO:
+    def discover_movies(self, params: JSO) -> JSO:
         """
         Endpoint Information: https://developer.themoviedb.org/reference/discover-movie
 
         Note: Discover requests cannot be cached due to expansive request combinations
 
-        :param query:
-        :return:
+        :param params: API parameters passed to client
+        :return: JSON instance payload
         """
-        return self.__client.query(f"discover/movie", {
-
-        })
+        base_params: JSO = {
+            "include_adult": False,
+            "vote_count.gte": 100,  # minimum vote floor, useful to discard trash
+        }
+        return self.__client.query(f"discover/movie", base_params | params)
 
     # -------- Context Manager -------- #
 
