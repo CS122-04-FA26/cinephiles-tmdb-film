@@ -15,13 +15,13 @@ from typing import Final
 from functools import cache
 from pathlib import Path
 from secrets import randbits
-
 from platformdirs import PlatformDirs
 
-# SEED: int = randbits(64)  # uncomment this to use a random seed
-SEED: int = 529182339101  # uncomment this to use a predictable seed
+CURRENT_YEAR: int = datetime.now().year
 
-INF: float = float("inf")
+SEED: int = 529182339101  # comment-out this line to use a random seed instead
+if "SEED" not in globals():
+    SEED: int = randbits(64)  # backup in case seed not defined
 
 type JSO = dict[str, Any]  # JSO => JSON Object
 

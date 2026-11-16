@@ -22,8 +22,8 @@ from cinephiles_tmdb_film.models.statistics.metrics.rating_stat import RatingSta
 from cinephiles_tmdb_film.models.statistics.metrics.runtime_stat import RuntimeStatistic
 from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic
 
-_StatClass = type[BaseStatistic]
-_StatRegistry = Mapping[_StatClass, BaseStatistic]
+type _StatClass = type[BaseStatistic]
+type _StatRegistry = Mapping[_StatClass, BaseStatistic]
 
 
 class _MovieMap(dict[int, Movie]):

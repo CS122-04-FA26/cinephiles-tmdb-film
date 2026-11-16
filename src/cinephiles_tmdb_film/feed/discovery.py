@@ -8,27 +8,35 @@ Author(s): Kevin Tyrrell, Shruthi Raghavan
 License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-14
 """
-
+from functools import cached_property
 from random import Random
-
 from typing import TypeVar, Generic
+from dataclasses import dataclass
 from enum import Enum
 from datetime import datetime
 from itertools import product
+from math import ceil
+from collections import deque
 
-from cinephiles_tmdb_film.utils.util import swap, RANDOM
-
-_CURRENT_YEAR: int = datetime.now().year
-
-
-class _TMDBSort(str, Enum):
-    POPULARITY = "popularity.desc"
-    TOP_RATED = "vote_average.desc"
-    REVENUE = "revenue.desc"
-    FRESH = "primary_release_date.desc"
+from cinephiles_tmdb_film.database.favorites import FavoritesRepository
+from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
+from cinephiles_tmdb_film.utils.util import swap, RANDOM, require_percentage
+from cinephiles_tmdb_film.utils.constants import CURRENT_YEAR
+from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 
 
-class _TMDBGenre(int, Enum):
+class _TMDBSort(Enum):
+    POPULARITY = ("popularity.desc", 15)
+    TOP_RATED = ("vote_average.desc", 80)
+    REVENUE = ("revenue.desc", 15)
+    FRESH = ("primary_release_date.desc", 5)
+
+    def __init__(self, sort: str, max_pages: int):
+        self.sort = sort
+        self.max_pages = max_pages
+
+
+class _TMDBGenre(Enum):
     ACTION = 28
     ADVENTURE = 12
     ANIMATION = 16
@@ -42,6 +50,10 @@ class _TMDBGenre(int, Enum):
     SCI_FI = 878
     THRILLER = 53
     WESTERN = 37
+
+    @property
+    def id(self) -> int:
+        return self.value
 
 
 class _TMDBPeriod(Enum):
@@ -58,12 +70,13 @@ class _TMDBPeriod(Enum):
         DATE_FMT: str = "%Y-%m-%d"  # yyyy-mm-dd
         start_year, end_year = self.value
         gte: str = datetime(start_year, 1, 1).strftime(DATE_FMT)
-        lte: str = datetime(end_year or _CURRENT_YEAR, 12, 31).strftime(DATE_FMT)
+        lte: str = datetime(end_year or CURRENT_YEAR, 12, 31).strftime(DATE_FMT)
         return {
             "primary_release_date.gte": gte,
             "primary_release_date.lte": lte
         }
 
+type _DiscoverType = tuple[_TMDBSort, _TMDBGenre, _TMDBPeriod]
 
 _E = TypeVar("_E")
 
@@ -91,9 +104,87 @@ class Deck(Generic[_E]):
         self.__wall += 1
         return element
 
+_F = TypeVar("_F")
 
-class Discovery:
-    def __init__(self) -> None:
-        # Every combination of search parameters, randomized
-        self.__lenses: Deck = Deck(list(product(_TMDBSort, _TMDBGenre, _TMDBPeriod)), RANDOM)
-        for i in range(1000): print(self.__lenses.draw())
+
+class SlidingWindowCache[_F]:
+    def __init__(self, capacity: int):
+        """
+        :param capacity: Maximum capacity of the cache
+        """
+        self.__capacity: int = capacity
+        self.__queue: deque[_F] = deque()
+        self.__keys: set[_F] = set()
+
+    def add(self, element: _F) -> bool:
+        if element in self.__keys: return False  # element already inside cache
+        if len(self.__queue) >= self.__capacity:
+            oldest: _F = self.__queue.popleft()  # move sliding window
+            self.__keys.remove(oldest)
+        self.__queue.append(element)
+        self.__keys.add(element)
+        return True
+
+
+@dataclass(frozen=True)  # constant
+class CapacityPolicy:
+    capacity: int
+    low_threshold: float
+    high_threshold: float
+
+    def __post_init__(self) -> None:  # bounds checking
+        if self.capacity <= 0:
+            raise ValueError("capacity must be positive")
+        if self.low_threshold > self.high_threshold:
+            raise ValueError(f"capacity thresholds are not strictly ordered: [{low_threshold}, {high_threshold}]")
+
+    @cached_property
+    def low_capacity(self) -> int:
+        return ceil(self.capacity * self.low_threshold)
+
+    @cached_property
+    def high_capacity(self) -> int:
+        return ceil(self.capacity * self.high_threshold)
+
+
+class DiscoveryPool:
+    _DEFAULT_CAPACITY: int = 500
+    _DEFAULT_LOW_CAP_THRESH: float = 100
+    _DEFAULT_HIGH_CAP_THRESH: float = 300
+
+    _GENRE_CAPACITY_TOLERANCE: float = 1.2  # % share of movies by genre that we'll allow per bucket
+    _RECENCY_BARRIER: int = 96  # amount of movies shown before user can encounter the same one again
+
+    def __init__(self, gateway: TMDBGateway, favorites: FavoritesManager | FavoritesRepository,
+                 capacity: Optional[int] = None,
+                 low_cap_thresh: Optional[float] = None, high_cap_thresh: Optional[float] = None) -> None:
+        unique_combos: list[_DiscoverType] = list(product(_TMDBSort, _TMDBGenre, _TMDBPeriod))
+        self.__gateway: TMDBGateway = gateway
+        self.__favorites: FavoritesManager | FavoritesRepository = favorites
+        self.__lenses: Deck[_DiscoverType] = Deck(unique_combos, RANDOM)  # variations of discovery requests
+        self.__pages: dict[_DiscoverType, int] = dict()  # indicates how many pages have valid data for each request
+        self.__capacity: CapacityPolicy = self._init_movie_capacity(capacity, low_cap_thresh, high_cap_thresh)
+        self.__genre_limit: int = ceil(self.__capacity.capacity / len(_TMDBGenre) * self._GENRE_CAPACITY_TOLERANCE)
+        self.__seen_cache: SlidingWindowCache = SlidingWindowCache(self._RECENCY_BARRIER)
+
+    def _init_movie_capacity(self, capacity: Optional[int] = None, low_thresh: Optional[float] = None,
+                             high_thresh: Optional[float] = None) -> CapacityPolicy:
+        return CapacityPolicy(
+            self._DEFAULT_CAPACITY if capacity is None else capacity,
+            self._DEFAULT_LOW_CAP_THRESH if low_thresh is None else require_percentage(low_thresh),
+            self._DEFAULT_HIGH_CAP_THRESH if high_thresh is None else require_percentage(high_thresh)
+        )
+
+    @property
+    def full(self) -> bool:
+        """
+        :return:
+        """
+        pass
+
+    @property
+    def healthy(self) -> bool:
+        """
+        :return:
+        """
+        pass

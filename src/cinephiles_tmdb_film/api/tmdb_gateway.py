@@ -75,9 +75,18 @@ class TMDBGateway:
             "append_to_response": "credits,keywords"  # TMDB offers credits & keywords on this endpoint if we ask
         })
 
-    def search_movies(self, query: str) -> JSO:  # TODO: pydoc method documentation
-        params: JSO = { "query": query }
-        return self._cached_query(self._build_request("search/movie", params))
+    def discover_movies(self, query: str) -> JSO:
+        """
+        Endpoint Information: https://developer.themoviedb.org/reference/discover-movie
+
+        Note: Discover requests cannot be cached due to expansive request combinations
+
+        :param query:
+        :return:
+        """
+        return self.__client.query(f"discover/movie", {
+
+        })
 
     # -------- Context Manager -------- #
 

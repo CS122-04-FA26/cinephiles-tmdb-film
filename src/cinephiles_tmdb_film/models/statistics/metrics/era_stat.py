@@ -17,6 +17,7 @@ from datetime import datetime
 
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.statistic import BucketEnum, BucketedStatistic
+from cinephiles_tmdb_film.utils.constants import CURRENT_YEAR
 
 
 class _EraBucket(BucketEnum):
@@ -54,8 +55,6 @@ class EraStatistic(BucketedStatistic[_EraBucket]):
     _INFLECTION: float = 0.6  # inflection - centerpoint where graph flexes
     _STEEPNESS: float = 10.0  # steepness - how steep the graph's flex is
 
-    _current_year: int = datetime.now().year
-
     def _baseline(self, key: _EraBucket) -> float:
         return self._calculate_baseline_distribution(key)
 
@@ -72,7 +71,7 @@ class EraStatistic(BucketedStatistic[_EraBucket]):
         where k=STEEPNESS, p=PADDING, v=INFLECTION
         """
         domain_a: float = _EraBucket.SILENT.lower_bound
-        domain_b: float = cls._current_year
+        domain_b: float = CURRENT_YEAR
         era_end: float = domain_b if bucket == _EraBucket.CONTEMPORARY else bucket.lower_bound
         era_center: float = (bucket.lower_bound + era_end) / 2
         # Normalize the year to [0.0, 1.0] to make it easier to use
