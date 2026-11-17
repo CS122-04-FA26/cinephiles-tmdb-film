@@ -85,8 +85,9 @@ class TMDBGateway:
         :return: JSON instance payload
         """
         base_params: JSO = {
-            "include_adult": False,
             "vote_count.gte": 100,  # minimum vote floor, useful to discard trash
+            "include_adult": False,
+            "append_to_response": "credits,keywords"  # TMDB offers credits & keywords on this endpoint if we ask
         }
         return self.__client.query(f"discover/movie", base_params | params)
 

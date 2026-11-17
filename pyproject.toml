@@ -15,7 +15,6 @@ authors = [
 dependencies = [
     "PySide6>=6.5.0",
     "requests>=2.31.0",
-    "pandas>=2.0.0",
     "keyring>=24.0.0",
     "platformdirs>=4.0.0",
     "pypika>=0.48.0"

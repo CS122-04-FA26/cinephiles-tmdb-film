@@ -8,9 +8,10 @@ Author(s): Kevin Tyrrell, Shruthi Raghavan
 License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-14
 """
+
 from functools import cached_property
 from random import Random
-from typing import TypeVar, Generic
+from typing import TypeVar, Generic, Iterator, Optional
 from dataclasses import dataclass
 from enum import Enum
 from datetime import datetime
@@ -21,7 +22,7 @@ from collections import deque, defaultdict
 from cinephiles_tmdb_film.database.favorites import FavoritesRepository
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
 from cinephiles_tmdb_film.utils.util import swap, RANDOM, require_percentage
-from cinephiles_tmdb_film.utils.constants import CURRENT_YEAR
+from cinephiles_tmdb_film.utils.constants import CURRENT_YEAR, JSO
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 
 
@@ -42,13 +43,16 @@ class _TMDBGenre(Enum):
     ANIMATION = 16
     COMEDY = 35
     CRIME = 80
+    DOCUMENTARY = 99
     DRAMA = 18
     FANTASY = 14
+    HISTORY = 36
     HORROR = 27
-    MYSTERY = 964
+    MYSTERY = 9648
     ROMANCE = 10749
     SCI_FI = 878
     THRILLER = 53
+    WAR = 10752
     WESTERN = 37
 
     @property
@@ -126,7 +130,7 @@ class SlidingWindowCache[_F]:
         return True
 
 
-@dataclass(frozen=True)  # constant
+@dataclass(frozen = True)  # const
 class CapacityPolicy:
     capacity: int
     low_threshold: float
@@ -135,8 +139,9 @@ class CapacityPolicy:
     def __post_init__(self) -> None:  # bounds checking
         if self.capacity <= 0:
             raise ValueError("capacity must be positive")
-        if self.low_threshold > self.high_threshold:
-            raise ValueError(f"capacity thresholds are not strictly ordered: [{low_threshold}, {high_threshold}]")
+        if require_percentage(self.low_threshold) >= require_percentage(self.high_threshold):
+            raise ValueError(f"capacity thresholds are not strictly ordered: "
+                             f"[{self.low_threshold}, {self.high_threshold}]")
 
     @cached_property
     def low_capacity(self) -> int:
@@ -149,8 +154,8 @@ class CapacityPolicy:
 
 class DiscoveryPool:
     _DEFAULT_CAPACITY: int = 500
-    _DEFAULT_LOW_CAP_THRESH: float = 100
-    _DEFAULT_HIGH_CAP_THRESH: float = 300
+    _DEFAULT_LOW_CAP_THRESH: float = 0.25
+    _DEFAULT_HIGH_CAP_THRESH: float = 0.8
 
     _GENRE_CAPACITY_TOLERANCE: float = 1.2  # % share of movies by genre that we'll allow per bucket
     _RECENCY_BARRIER: int = 96  # amount of movies shown before user can encounter the same one again
@@ -161,7 +166,7 @@ class DiscoveryPool:
         unique_combos: list[_DiscoverType] = list(product(_TMDBSort, _TMDBGenre, _TMDBPeriod))
         # -------- Discovery Pool -------- #
         self.__buckets: defaultdict[_TMDBGenre, list[int]] = defaultdict(list)
-        self.__pool_movies: set[int]  # here just for easy updating of len()
+        self.__pool_movies: set[int] = set()  # here just for easy updating of len()
         self.__capacity: CapacityPolicy = self._init_movie_capacity(capacity, low_cap_thresh, high_cap_thresh)
         # -------- API Request Controls -------- #
         self.__gateway: TMDBGateway = gateway
@@ -172,20 +177,48 @@ class DiscoveryPool:
         self.__favorites: FavoritesManager | FavoritesRepository = favorites
 
     def fill(self) -> None:
-        if self.full: return
+        """
+        Attempts to replenish some amount of movie fill in the movie pool
 
+        The maximum amount of movies that can be added through a fill call is 20.
+        This number can be reduced from the following circumstances:
+        * A movie is filtered out because user has it added to favorites
+        * A movie is filtered out because user has seen it too recently
+        * We landed on a partially-filled or empty TMDB discover results page
+
+        Fill will be called automatically if pour cannot maintain a healthy level
+        """
+        if self.full: return
+        lens: _DiscoverType = self._get_next_lens()
+        jso: JSO = self._discover_movies(lens)
+        self.__pages[lens] = min(jso["total_pages"], lens[0].max_pages)  # learn max pages for next time
+        ids: Iterator[int] = (e["id"] for e in jso["results"])
+        movies: list[int] = list(e for e in ids  # eject favorite & recently seen movies
+                                 if e not in self.__favorites and self.__seen_cache.add(e))
+        self.__pool_movies.update(movies)
+        self.__buckets[lens[1]].extend(movies)
 
     def pour(self) -> list[int]:
         while not self.healthy: self.fill()  # pool is almost empty, fill up to minimum
         if not self.full: self.fill()  # passively trickle water into the pool
         pass
 
-    def _get_next_lens(self) -> _DiscoverType:
+    def _get_next_lens(self) -> _DiscoverType:  # find a genre that the pool has low supply of
         while True:
-            lens: _DiscoverType = self.__lenses.draw()
+            lens: _DiscoverType = self.__lenses.draw()  # random lens
             genre: _TMDBGenre = lens[1]
-            bucket: list[int] = self.__buckets[genre]
-            # TODO
+            avg_count_per_genre: float = len(self.__pool_movies) / len(_TMDBGenre)
+            genre_count: int = len(self.__buckets[genre])
+            if genre_count <= avg_count_per_genre * self._GENRE_CAPACITY_TOLERANCE:  # '<=' safe with 0's
+                return lens  # guaranteed to be found within O(N), where N=len(_TMDBGenre)
+
+    def _discover_movies(self, lens: _DiscoverType) -> JSO:  # assorted movies
+        sort, genre, period = lens
+        return self.__gateway.discover_movies(period.date_range | {
+            "sort_by": sort.sort,
+            "with_genres": str(genre.value),  # bizarrely, must be passed as a string
+            "page": RANDOM.randint(1, self.__pages.get(lens, 1))  # random page
+        })
 
     @property
     def full(self) -> bool:
@@ -205,6 +238,6 @@ class DiscoveryPool:
                              high_thresh: Optional[float] = None) -> CapacityPolicy:
         return CapacityPolicy(
             self._DEFAULT_CAPACITY if capacity is None else capacity,
-            self._DEFAULT_LOW_CAP_THRESH if low_thresh is None else require_percentage(low_thresh),
-            self._DEFAULT_HIGH_CAP_THRESH if high_thresh is None else require_percentage(high_thresh)
+            self._DEFAULT_LOW_CAP_THRESH if low_thresh is None else low_thresh,
+            self._DEFAULT_HIGH_CAP_THRESH if high_thresh is None else high_thresh
         )

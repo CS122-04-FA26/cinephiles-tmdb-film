@@ -36,7 +36,6 @@ def main(*args) -> None:  # entry-point
     # APIKey.clear()  # Note: un-comment this for the next run-time to reset your API key
     api: TMDBClient = initialize_tmdb_client()  # guaranteed configured & ready for queries
 
-    disc: Discovery = Discovery()
     print("Done" )
 
 

@@ -16,6 +16,7 @@ from functools import cache
 from pathlib import Path
 from secrets import randbits
 from platformdirs import PlatformDirs
+from datetime import datetime
 
 CURRENT_YEAR: int = datetime.now().year
 
