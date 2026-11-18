@@ -2,6 +2,7 @@
 import unittest
 
 from pathlib import Path
+from itertools import islice as take
 
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
@@ -30,4 +31,7 @@ class TestDiscovery(unittest.TestCase):
     def test_discovery_1(self) -> None:
         self.assertFalse(self.pool.healthy)
         self.assertFalse(self.pool.full)
-        self.pool.fill()
+        while not self.pool.healthy:
+            self.pool.fill()
+        movie_ids: list[int] = list(take(self.pool.pour(), 100))
+        self.assertEqual(len(set(movie_ids)), len(movie_ids))

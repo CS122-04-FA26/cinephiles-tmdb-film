@@ -22,7 +22,7 @@ from collections import deque, defaultdict
 from cinephiles_tmdb_film.database.favorites import FavoritesRepository
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
 from cinephiles_tmdb_film.utils.util import swap, RANDOM, require_percentage
-from cinephiles_tmdb_film.utils.constants import CURRENT_YEAR, JSO
+from cinephiles_tmdb_film.utils.constants import JSO
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 
 
@@ -69,12 +69,14 @@ class _TMDBPeriod(Enum):
     TWENTY_TENS = (2010, 2019)
     PRESENT = (2020, None)
 
-    @property
+    @cached_property
     def date_range(self) -> dict:
         DATE_FMT: str = "%Y-%m-%d"  # yyyy-mm-dd
         start_year, end_year = self.value
         gte: str = datetime(start_year, 1, 1).strftime(DATE_FMT)
-        lte: str = datetime(end_year or CURRENT_YEAR, 12, 31).strftime(DATE_FMT)
+        if end_year is None:
+            lte: str = datetime.now().strftime(DATE_FMT)
+        else: lte: str = datetime(end_year, 12, 31).strftime(DATE_FMT)
         return {
             "primary_release_date.gte": gte,
             "primary_release_date.lte": lte
@@ -129,6 +131,9 @@ class SlidingWindowCache[_F]:
         self.__keys.add(element)
         return True
 
+    def __contains__(self, element: _F) -> bool:
+        return element in self.__keys
+
 
 @dataclass(frozen = True)  # const
 class CapacityPolicy:
@@ -153,12 +158,13 @@ class CapacityPolicy:
 
 
 class DiscoveryPool:
-    _DEFAULT_CAPACITY: int = 500
+    _DEFAULT_CAPACITY: int = 500  # maximum capacity of the pool
     _DEFAULT_LOW_CAP_THRESH: float = 0.25
     _DEFAULT_HIGH_CAP_THRESH: float = 0.8
-
     _GENRE_CAPACITY_TOLERANCE: float = 1.2  # % share of movies by genre that we'll allow per bucket
     _RECENCY_BARRIER: int = 96  # amount of movies shown before user can encounter the same one again
+    _POUR_RECHARGE_INTERVAL: int = 10  # number of films to distribute before a fill is automatically called
+    _MAX_PAGES_GUESS: int = 5  # on every first lens request, we must guess a page number without knowing total pages
 
     def __init__(self, gateway: TMDBGateway, favorites: FavoritesManager | FavoritesRepository,
                  capacity: Optional[int] = None,
@@ -166,8 +172,9 @@ class DiscoveryPool:
         unique_combos: list[_DiscoverType] = list(product(_TMDBSort, _TMDBGenre, _TMDBPeriod))
         # -------- Discovery Pool -------- #
         self.__buckets: defaultdict[_TMDBGenre, list[int]] = defaultdict(list)
-        self.__pool_movies: set[int] = set()  # here just for easy updating of len()
+        self.__pool_movies: set[int] = set()
         self.__capacity: CapacityPolicy = self._init_movie_capacity(capacity, low_cap_thresh, high_cap_thresh)
+        self.__recharge_level: int = 0  # counter which triggers automatic fill() recharges
         # -------- API Request Controls -------- #
         self.__gateway: TMDBGateway = gateway
         self.__lenses: Deck[_DiscoverType] = Deck(unique_combos, RANDOM)  # variations of discovery requests
@@ -178,7 +185,7 @@ class DiscoveryPool:
 
     def fill(self) -> None:
         """
-        Attempts to replenish some amount of movie fill in the movie pool
+        Attempts to replenish some of the movie pool with a batch of  movies
 
         The maximum amount of movies that can be added through a fill call is 20.
         This number can be reduced from the following circumstances:
@@ -191,17 +198,46 @@ class DiscoveryPool:
         if self.full: return
         lens: _DiscoverType = self._get_next_lens()
         jso: JSO = self._discover_movies(lens)
-        self.__pages[lens] = min(jso["total_pages"], lens[0].max_pages)  # learn max pages for next time
-        ids: Iterator[int] = (e["id"] for e in jso["results"])
-        movies: list[int] = list(e for e in ids  # eject favorite & recently seen movies
-                                 if e not in self.__favorites and self.__seen_cache.add(e))
+        # Remember page count for next time, and cap pages to reasonable values
+        self.__pages[lens] = min(jso["total_pages"], lens[0].max_pages)
+        ids: set[int] = set(e["id"] for e in jso["results"])  # unique assurance
+        movies: list[int] = list(e for e in ids  # bring in fresh movies that the user doesn't have familiarity with
+                                 if not (e in self.__favorites or e in self.__pool_movies or e in self.__seen_cache))
         self.__pool_movies.update(movies)
         self.__buckets[lens[1]].extend(movies)
 
-    def pour(self) -> list[int]:
-        while not self.healthy: self.fill()  # pool is almost empty, fill up to minimum
-        if not self.full: self.fill()  # passively trickle water into the pool
-        pass
+    def pour(self) -> Iterator[int]:
+        """
+        :see: DiscoveryPool.drip()
+        :return: Iterator of movies from the pool, each of a random genre
+        """
+        while True: yield self.drip()
+
+    def drip(self) -> int:
+        """
+        Drops a random movie from the pool, ensuring pool size integrity
+
+        Dropped movie is of a random genre, of which the pool has supply.
+        Fills the pool to the lowest threshold if low pool integrity.
+        Occasionally passively calls fill() to keep up with drip demand.
+
+        :return: Movie ID of a random genre from the current pool
+        """
+        while not self.healthy: self.fill()
+        if not self.full:
+            self.__recharge_level += 1
+            if self.__recharge_level >= self._POUR_RECHARGE_INTERVAL:
+                self.fill()  # passively refill every few pours
+                self.__recharge_level = 0
+        buckets: list[list[int]] = list(l for l in self.__buckets.values() if l)
+        movies: list[int] = buckets[RANDOM.randrange(len(buckets))]
+        num_movies: int = len(movies)
+        index: int = RANDOM.randrange(num_movies)
+        swap(movies, index, num_movies - 1)  # O(1) removal
+        movie: int = movies.pop()
+        self.__pool_movies.remove(movie)
+        self.__seen_cache.add(movie)
+        return movie
 
     def _get_next_lens(self) -> _DiscoverType:  # find a genre that the pool has low supply of
         while True:
@@ -214,10 +250,11 @@ class DiscoveryPool:
 
     def _discover_movies(self, lens: _DiscoverType) -> JSO:  # assorted movies
         sort, genre, period = lens
+        max_pages: int = self.__pages.get(lens) or self._MAX_PAGES_GUESS  # very first request is a guess
         return self.__gateway.discover_movies(period.date_range | {
             "sort_by": sort.sort,
             "with_genres": str(genre.value),  # bizarrely, must be passed as a string
-            "page": RANDOM.randint(1, self.__pages.get(lens, 1))  # random page
+            "page": RANDOM.randint(1, max_pages)  # try a random page
         })
 
     @property
@@ -241,3 +278,5 @@ class DiscoveryPool:
             self._DEFAULT_LOW_CAP_THRESH if low_thresh is None else low_thresh,
             self._DEFAULT_HIGH_CAP_THRESH if high_thresh is None else high_thresh
         )
+
+    def __len__(self) -> int: return len(self.__pool_movies)
