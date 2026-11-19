@@ -19,10 +19,11 @@ from cinephiles_tmdb_film.models.data_model import Movie
 class TestStatistics(unittest.TestCase):
     def setUp(self) -> None:
         self.db_path: Path = Project.cache_root() / "TestStatistics.db"
-        client: TMDBClient = TMDBClient()
-        self.gateway: TMDBGateway = TMDBGateway(client, self.db_path)
+        self.client: TMDBClient = TMDBClient()
+        self.gateway: TMDBGateway = TMDBGateway(self.client, self.db_path)
 
     def tearDown(self) -> None:
+        self.client.close()
         self.gateway.close()
         self.db_path.unlink(missing_ok = True)
 

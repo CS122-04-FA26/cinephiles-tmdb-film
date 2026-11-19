@@ -19,11 +19,13 @@ class TestDiscovery(unittest.TestCase):
         self.test_name: str = "TestDiscovery"
         self.db_path: Path = Project.cache_root() / f"{self.test_name}.db"
         self.fav_path: Path = Project.storage_root() / f"{self.test_name}.json"
-        self.gateway: TMDBGateway = TMDBGateway(TMDBClient(), self.db_path)
+        self.client: TMDBClient = TMDBClient()
+        self.gateway: TMDBGateway = TMDBGateway(self.client, self.db_path)
         self.favorites: FavoritesRepository = FavoritesRepository(self.test_name)
         self.pool: DiscoveryPool = DiscoveryPool(self.gateway, self.favorites)
 
     def tearDown(self) -> None:
+        self.client.close()
         self.gateway.close()
         self.db_path.unlink(missing_ok = True)
         self.fav_path.unlink(missing_ok = True)

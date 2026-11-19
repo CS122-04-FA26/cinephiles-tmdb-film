@@ -9,11 +9,9 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-10-24
 """
 
-import requests
-
-from requests import Response
-
 from typing import Optional, Callable
+
+from requests import Response, Session
 
 from cinephiles_tmdb_film.api.api_key import APIKey
 from cinephiles_tmdb_film.utils.throttle import Throttle
@@ -37,6 +35,7 @@ class TMDBClient:
             APIKey.set(api_key)
             self.__api_key: Optional[str] = api_key
         else: self.__api_key: Optional[str] = APIKey.get()
+        self.__session: Session = Session()
         self.__key_provider_cb: Callable[[], str] = key_provider_cb or self._key_missing_cb
         self.__throttle: Throttle = throttle or self._create_default_throttle()
 
@@ -73,9 +72,15 @@ class TMDBClient:
         }
         return url, kwargs, payload
 
+    def close(self) -> None:
+        """
+        Closes the request session
+        """
+        return self.__session.close()
+
     def _request(self, url: str, kwargs: JSO, fallback: Callable[[], Response]) -> Response:
         self.__throttle.tick()  # throttle api requests
-        response: Response = requests.get(url, **kwargs)  # api call
+        response: Response = self.__session.get(url, **kwargs)  # api call
         return fallback() if response.status_code == 401 else response  # unauthorized
 
     def query(self, endpoint: str, params: Optional[JSO] = None) -> JSO:

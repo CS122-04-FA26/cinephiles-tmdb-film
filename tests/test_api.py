@@ -34,12 +34,14 @@ class TestTMDBAPI(unittest.TestCase):
     def test_api_401(self) -> None:
         api: TMDBClient = TMDBClient("ThisIsAnInvalidKey")
         self.assertRaises(RuntimeError, api.query, "movie/5")
+        api.close()
 
     # this test requires API key to be in your keyring
     def test_valid_api(self) -> None:
         api: TMDBClient = TMDBClient()
         info: dict = api.query("movie/550")
         self.assertEqual("Fight Club", info["title"])
+        api.close()
 
 
 class TestTMDBGateway(unittest.TestCase):

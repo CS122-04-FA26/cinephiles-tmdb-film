@@ -13,6 +13,7 @@ from collections import deque
 
 from PySide6.QtGui import QImage
 
+from cinephiles_tmdb_film.api.image_fetcher import TMDBImageFetcher
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.feed.discovery import DiscoveryPool
@@ -27,7 +28,9 @@ class MovieFeed:
     _FEED_NUM_BATCHES: int = 4  # total number of batches we can have prepared
 
     def __init__(self, client: TMDBClient) -> None:
+        self.__client: TMDBClient = client
         self.__gateway: TMDBGateway = TMDBGateway(client)
+        self.__fetcher: TMDBImageFetcher = TMDBImageFetcher()
         self.__favorites: FavoritesManager = FavoritesManager(self.__gateway)
         self.__discovery: DiscoveryPool = DiscoveryPool(self.__gateway, self.__favorites)
         self.__cards: deque[MovieCard] = deque()
@@ -39,13 +42,18 @@ class MovieFeed:
         :return: Requests & hydrates one element of the queue from TMDB API
         """
         if self.full: return
-        movie_id: int = self.generate_random_movie()
+        movie: Movie = self._generate_random_movie()
 
+    def close(self) -> None:
+        self.__fetcher.close()
+        self.__gateway.close()
+
+    @property
     def has_batch(self) -> bool:
         """
         :return: True if the feed has enough movie cards to distribute a batch
         """
-        return len(cards) >= self._FEED_BATCH_SIZE
+        return len(self.__cards) >= self._FEED_BATCH_SIZE
 
     @property
     def full(self) -> bool:
@@ -54,8 +62,13 @@ class MovieFeed:
         """
         return len(self.__cards) >= self.__capacity
 
-    def generate_random_movie(self) -> int:
+    def _generate_random_movie(self) -> Movie:
         while True:
             movie_id: int = self.__discovery.drip()
-            if not movie_id in self.__banned:  # e.g. movie has missing poster
-                return movie_id
+            if movie_id not in self.__banned:
+                # note: this may need to be error-protected somehow -- undefined behavior on missing data
+                movie: Movie = Movie.from_dict(self.__gateway.get_movie_details(movie_id))
+                if getattr(movie, "poster_path", None):
+                    return movie
+                # e.g. movie poster is not present, None, "", (), {}, False etc
+                self.__banned.add(movie_id)
