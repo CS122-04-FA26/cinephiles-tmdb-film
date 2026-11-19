@@ -230,13 +230,13 @@ class DiscoveryPool:
                 self.fill()  # passively refill every few pours
                 self.__recharge_level = 0
         buckets: list[list[int]] = list(l for l in self.__buckets.values() if l)
-        movies: list[int] = buckets[RANDOM.randrange(len(buckets))]
+        movies: list[int] = buckets[RANDOM.randrange(len(buckets))]  # choose a random genre
         num_movies: int = len(movies)
         index: int = RANDOM.randrange(num_movies)
         swap(movies, index, num_movies - 1)  # O(1) removal
         movie: int = movies.pop()
-        self.__pool_movies.remove(movie)
-        self.__seen_cache.add(movie)
+        self.__pool_movies.remove(movie)  # cleanup
+        self.__seen_cache.add(movie)  # prevent this movie from being recommended for a while
         return movie
 
     def _get_next_lens(self) -> _DiscoverType:  # find a genre that the pool has low supply of

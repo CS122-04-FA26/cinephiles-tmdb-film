@@ -12,8 +12,8 @@ Created: 2026-11-05
 from __future__ import annotations
 
 import json
-from functools import cached_property
 
+from functools import cached_property
 from typing import Optional, Any, Iterator
 from pathlib import Path
 from threading import Lock as Mutex
