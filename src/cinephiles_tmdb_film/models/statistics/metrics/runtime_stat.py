@@ -17,10 +17,10 @@ from cinephiles_tmdb_film.models.statistics.statistic import BucketedStatistic, 
 
 class _RuntimeBucket(BucketEnum):
     SHORT = (30, "Short")
-    LEAN = (90, "Lean")
+    CONCISE = (90, "Concise")
     STANDARD = (105, "Standard")
     EXTENDED = (120, "Extended")
-    HEAVYWEIGHT = (135, "Heavyweight")
+    LENGTHY = (135, "Lengthy")
     EPIC = (150, "Epic")
 
 

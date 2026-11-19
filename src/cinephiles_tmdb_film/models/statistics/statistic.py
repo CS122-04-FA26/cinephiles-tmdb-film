@@ -21,6 +21,8 @@ from itertools import islice as take
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.utils.util import require_percentage
 
+# TODO: BaseStatistic should provide statistic title
+
 
 class BaseStatistic(ABC):
     def __init__(self, min_samples: int) -> None:
