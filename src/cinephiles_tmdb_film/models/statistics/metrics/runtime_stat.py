@@ -46,10 +46,10 @@ class RuntimeStatistic(BucketedStatistic[_RuntimeBucket]):
     # fair, we need to tax each bucket by how common they are among all movies made.
     _BASELINE_DISTRIBUTION: dict[_RuntimeBucket, float] = {
         _RuntimeBucket.SHORT: 0.20,
-        _RuntimeBucket.LEAN: 0.30,
+        _RuntimeBucket.CONCISE: 0.30,
         _RuntimeBucket.STANDARD: 0.30,
         _RuntimeBucket.EXTENDED: 0.12,
-        _RuntimeBucket.HEAVYWEIGHT: 0.05,
+        _RuntimeBucket.LENGTHY: 0.05,
         _RuntimeBucket.EPIC: 0.03,
     }
 

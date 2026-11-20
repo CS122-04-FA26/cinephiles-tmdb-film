@@ -24,6 +24,9 @@ SEED: int = 529182339101  # comment-out this line to use a random seed instead
 if "SEED" not in globals():
     SEED: int = randbits(64)  # backup in case seed not defined
 
+WINDOW_WIDTH: int = 1440
+WINDOW_HEIGHT: int = 900
+
 type JSO = dict[str, Any]  # JSO => JSON Object
 
 

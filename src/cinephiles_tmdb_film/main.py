@@ -13,14 +13,13 @@ from sys import argv, stderr, exit
 
 from cinephiles_tmdb_film.api.api_key import APIKey
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
-from cinephiles_tmdb_film.feed.discovery import Discovery
+from cinephiles_tmdb_film.ui.cinephiles_app import CinephilesApp
 
 
 def initialize_tmdb_client() -> TMDBClient:
     def prompt() -> str:
         print("\nTMDB API v3 key is missing or invalid\n")
         return APIKey.prompt("Please input your TMDB API v3 Key: ")
-
     client: TMDBClient = TMDBClient(key_provider_cb = prompt)
     print("Verifying connection & authorization from TMDB API...")
     try:  # we need to be positive the API is working and responding to requests
@@ -35,9 +34,10 @@ def initialize_tmdb_client() -> TMDBClient:
 def main(*args) -> None:  # entry-point
     # APIKey.clear()  # Note: un-comment this for the next run-time to reset your API key
     api: TMDBClient = initialize_tmdb_client()  # guaranteed configured & ready for queries
+    exit_code: int = CinephilesApp.run(api, *args)
     api.close()
-    print("Done" )
+    exit(exit_code)
 
 
 if __name__ == "__main__":
-    main(*argv[1:])
+    main(*argv[1:])  # discard executable name (first param)

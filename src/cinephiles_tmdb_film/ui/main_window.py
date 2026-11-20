@@ -1,3 +1,14 @@
+"""
+Project: cinephiles-tmdb-film
+File: main_window.py
+Description: Desktop application to help users better understand their
+             film preferences using the Movie Database (TMDB) dataset.
+
+Author(s): Kevin Tyrrell, Shruthi Raghavan
+License: GNU General Public License v3.0 (GNU GPLv3)
+Created: 2026-11-19
+"""
+
 import sys
 
 from PySide6.QtCore import Qt
@@ -76,16 +87,3 @@ class CinephilesWindow(QMainWindow):
     def movie_selected(self, movie_title):
         self.selected_label.setText(f"You selected: {movie_title}")
         print(f"Selected movie: {movie_title}")
-
-
-def main():
-    app = QApplication(sys.argv)
-
-    window = CinephilesWindow()
-    window.show()
-
-    sys.exit(app.exec())
-
-
-if __name__ == "__main__":
-    main()
