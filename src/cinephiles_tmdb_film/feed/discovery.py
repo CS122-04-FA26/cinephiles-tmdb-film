@@ -22,7 +22,7 @@ from collections import deque, defaultdict
 from cinephiles_tmdb_film.database.favorites import FavoritesRepository
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
 from cinephiles_tmdb_film.utils.util import swap, RANDOM, require_percentage
-from cinephiles_tmdb_film.utils.constants import JSO
+from cinephiles_tmdb_film.utils.constants import JSO, CURRENT_DATE
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 
 
@@ -75,7 +75,7 @@ class _TMDBPeriod(Enum):
         start_year, end_year = self.value
         gte: str = datetime(start_year, 1, 1).strftime(DATE_FMT)
         if end_year is None:
-            lte: str = datetime.now().strftime(DATE_FMT)
+            lte: str = CURRENT_DATE.strftime(DATE_FMT)
         else: lte: str = datetime(end_year, 12, 31).strftime(DATE_FMT)
         return {
             "primary_release_date.gte": gte,

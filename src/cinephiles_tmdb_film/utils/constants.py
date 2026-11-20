@@ -18,7 +18,7 @@ from secrets import randbits
 from platformdirs import PlatformDirs
 from datetime import datetime
 
-CURRENT_YEAR: int = datetime.now().year
+CURRENT_DATE: Final[datetime] = datetime.now()
 
 SEED: int = 529182339101  # comment-out this line to use a random seed instead
 if "SEED" not in globals():

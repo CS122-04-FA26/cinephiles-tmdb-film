@@ -9,18 +9,10 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-19
 """
 
-import sys
-
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (
-    QApplication,
-    QGridLayout,
-    QLabel,
-    QMainWindow,
-    QPushButton,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtWidgets import QGridLayout, QLabel, QMainWindow, QPushButton, QVBoxLayout, QFrame
+
+from cinephiles_tmdb_film.ui.frames.banner import Banner
 
 
 class CinephilesWindow(QMainWindow):
@@ -29,6 +21,7 @@ class CinephilesWindow(QMainWindow):
 
         self.setWindowTitle("Cinephiles")
         self.setMinimumSize(800, 600)
+        self.setWindowFlags(Qt.FramelessWindowHint)
 
         self.movies = [
             "Inception",
@@ -71,8 +64,11 @@ class CinephilesWindow(QMainWindow):
             column = index % 4
             movie_grid.addWidget(movie_button, row, column)
 
-        central_widget = QWidget()
+        central_widget = QFrame()
         layout = QVBoxLayout(central_widget)
+
+        banner: Banner = Banner(central_widget)
+        layout.addWidget(banner)
 
         title = QLabel("What movie would you rather watch?")
         title.setAlignment(Qt.AlignCenter)

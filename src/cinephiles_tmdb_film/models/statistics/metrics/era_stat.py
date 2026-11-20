@@ -17,7 +17,7 @@ from datetime import datetime
 
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.statistic import BucketEnum, BucketedStatistic
-from cinephiles_tmdb_film.utils.constants import CURRENT_YEAR
+from cinephiles_tmdb_film.utils.constants import CURRENT_DATE
 
 
 class _EraBucket(BucketEnum):
@@ -71,7 +71,7 @@ class EraStatistic(BucketedStatistic[_EraBucket]):
         where k=STEEPNESS, p=PADDING, v=INFLECTION
         """
         domain_a: float = _EraBucket.SILENT.lower_bound
-        domain_b: float = CURRENT_YEAR
+        domain_b: float = CURRENT_DATE.year
         era_end: float = domain_b if bucket == _EraBucket.CONTEMPORARY else bucket.lower_bound
         era_center: float = (bucket.lower_bound + era_end) / 2
         # Normalize the year to [0.0, 1.0] to make it easier to use
