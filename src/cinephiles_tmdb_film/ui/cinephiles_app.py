@@ -12,7 +12,8 @@ Created: 2026-11-19
 from PySide6.QtWidgets import QApplication
 
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
-from cinephiles_tmdb_film.ui.frames.main_window import CinephilesWindow
+from cinephiles_tmdb_film.ui.frames.main_window import MainWindow
+from cinephiles_tmdb_film.feed.thread import FeedWorker
 
 
 class CinephilesApp:
@@ -26,6 +27,8 @@ class CinephilesApp:
         :return: GUI exit status code
         """
         app: QApplication = QApplication(list(args))
-        window: CinephilesWindow = CinephilesWindow()
+        worker: FeedWorker = FeedWorker(api)
+        window: MainWindow = MainWindow(worker)
         window.show()
+        # window.start()  # begins the worker thread
         return app.exec()

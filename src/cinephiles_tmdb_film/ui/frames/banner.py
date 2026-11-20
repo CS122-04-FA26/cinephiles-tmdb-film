@@ -11,11 +11,12 @@ Created: 2026-11-20
 
 from typing import Optional, Final
 
-from PySide6.QtCore import Qt, Signal, Slot, SignalInstance, QMargins
+from PySide6.QtCore import Qt, Signal, Slot, SignalInstance
 from PySide6.QtGui import QMouseEvent, QWindow
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QLayout, QSpacerItem, QSizePolicy, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QLayout
 
 from cinephiles_tmdb_film.utils.constants import Project
+from cinephiles_tmdb_film.ui.ui_helpers import make_stretch_spacer, make_fixed_spacer, make_box_layout, make_widget
 
 
 class Banner(QFrame):
@@ -51,9 +52,9 @@ class Banner(QFrame):
             self._CONTROL_CLOSE_HANDLE, "✖", self.close_requested)
         self.set_picked_count(0)
 
-        layout: QLayout = self._make_layout(self._fixed(8), self.__title, self._stretch(),
-                                            self.__count, self._fixed(16), self.__minimize, self.__close,
-                                            spacing = 16, margins = (24, 0, 16, 0))
+        layout: QLayout = make_box_layout(QHBoxLayout, make_fixed_spacer(8), self.__title,
+                                          make_stretch_spacer(), self.__count, make_fixed_spacer(16),
+                                          self.__minimize, self.__close, spacing = 16, margins = (24, 0, 16, 0))
         self.setLayout(layout)
 
     @Slot(int)
@@ -67,40 +68,19 @@ class Banner(QFrame):
 
     @staticmethod
     def _make_label(handle: str, text: Optional[str] = None) -> QLabel:
-        label: QLabel = QLabel(text)
-        label.setObjectName(handle)
+        label: QLabel = make_widget(QLabel, handle, text)
         # This stops the labels themselves from preventing the frame from being dragged
         label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         return label
 
     @staticmethod
     def _make_control(handle: str, symbol: str, signal: SignalInstance) -> QPushButton:
-        button: QPushButton = QPushButton(symbol)
-        button.setObjectName(handle)
+        button: QPushButton = make_widget(QPushButton, handle, symbol)
         button.setFlat(True)  # makes buttons easier to style
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # no 'focus' outline etc
         button.setCursor(Qt.CursorShape.PointingHandCursor)
         button.clicked.connect(signal)  # callback action
         return button
-
-    @staticmethod
-    def _make_layout(*items: QWidget | QSpacerItem, spacing: Optional[int] = 0,
-                     margins: Optional[tuple[int, int, int, int]] = (0, 0, 0, 0)) -> QLayout:
-        layout: QHBoxLayout = QHBoxLayout()
-        layout.setContentsMargins(*margins)
-        layout.setSpacing(spacing)
-        for item in items:
-            if isinstance(item, QWidget): layout.addWidget(item)
-            else: layout.addItem(item)  # widgets and items are treated differently internally
-        return layout
-
-    @staticmethod
-    def _stretch(width: Optional[int] = 0, height: Optional[int] = 0) -> QSpacerItem:
-        return QSpacerItem(width, height, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-    @staticmethod
-    def _fixed(width: Optional[int] = 0, height: Optional[int] = 0) -> QSpacerItem:
-        return QSpacerItem(width, height, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:  # allow banner to response to click events
         if event.button() == Qt.MouseButton.LeftButton:
