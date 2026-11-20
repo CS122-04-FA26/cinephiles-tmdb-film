@@ -16,7 +16,7 @@ from PySide6.QtGui import QMouseEvent, QWindow
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QLayout
 
 from cinephiles_tmdb_film.utils.constants import Project
-from cinephiles_tmdb_film.ui.ui_helpers import make_stretch_spacer, make_fixed_spacer, make_box_layout, make_widget
+from cinephiles_tmdb_film.ui.ui_helpers import *
 
 
 class Banner(QFrame):
@@ -52,9 +52,9 @@ class Banner(QFrame):
             self._CONTROL_CLOSE_HANDLE, "✖", self.close_requested)
         self.set_picked_count(0)
 
-        layout: QLayout = make_box_layout(QHBoxLayout, make_fixed_spacer(8), self.__title,
-                                          make_stretch_spacer(), self.__count, make_fixed_spacer(16),
-                                          self.__minimize, self.__close, spacing = 16, margins = (24, 0, 16, 0))
+        layout: QLayout = box_layout(QHBoxLayout, fixed_spacer(8), self.__title,
+                                     stretch_spacer(), self.__count, fixed_spacer(16),
+                                     self.__minimize, self.__close, spacing = 16, margins = (24, 0, 16, 0))
         self.setLayout(layout)
 
     @Slot(int)
@@ -68,14 +68,14 @@ class Banner(QFrame):
 
     @staticmethod
     def _make_label(handle: str, text: Optional[str] = None) -> QLabel:
-        label: QLabel = make_widget(QLabel, handle, text)
+        label: QLabel = widget(QLabel, handle, text)
         # This stops the labels themselves from preventing the frame from being dragged
         label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         return label
 
     @staticmethod
     def _make_control(handle: str, symbol: str, signal: SignalInstance) -> QPushButton:
-        button: QPushButton = make_widget(QPushButton, handle, symbol)
+        button: QPushButton = widget(QPushButton, handle, symbol)
         button.setFlat(True)  # makes buttons easier to style
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # no 'focus' outline etc
         button.setCursor(Qt.CursorShape.PointingHandCursor)

@@ -15,12 +15,12 @@ from typing import Optional, Sequence
 
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
 
 from cinephiles_tmdb_film.ui.frames.banner import Banner
 from cinephiles_tmdb_film.utils.constants import Project, WINDOW_WIDTH, WINDOW_HEIGHT
-from cinephiles_tmdb_film.ui.ui_helpers import make_widget, make_box_layout, make_fixed_spacer, make_stretch_spacer
 from cinephiles_tmdb_film.feed.thread import FeedWorker
+from cinephiles_tmdb_film.ui.ui_helpers import *
 
 
 class MainWindow(QWidget):
@@ -31,33 +31,36 @@ class MainWindow(QWidget):
         :param worker: Feed worker instance, to be called on another thread
         """
         super().__init__(parent)
-        self._init_window()
         self.__worker: FeedWorker = worker
         self.__shut_down: bool = False
 
+        self._init_window()
         self.__banner: Banner = Banner()
+        self.__body: QHBoxLayout = self._build_layout()
+        self._apply_temp_styles()
+        self._connect_signals()
 
-        root: QFrame = make_widget(QFrame, self._FRAME_WINDOW_HANDLE, self)
-        root.setStyleSheet("""
+    def _build_layout(self) -> QHBoxLayout:  # body consists of the primary elements of the GUI
+        body: QHBoxLayout = box_layout(QHBoxLayout, spacing = 10)
+
+        self.__root: QFrame = widget(QFrame, self._FRAME_WINDOW_HANDLE, self)
+        root_layout: QVBoxLayout = box_layout(QVBoxLayout, self.__banner, body,
+                                              spacing = 10, margins = square_margins(12))
+        root_layout.setStretchFactor(body, 1)  # ensures body gets extra space while banner does not
+        self.__root.setLayout(root_layout)
+
+        outer: QVBoxLayout = box_layout(QVBoxLayout, self.__root, margins = square_margins(0))
+        self.setLayout(outer)
+        return body
+
+    def _apply_temp_styles(self) -> None:  # remove this once we start using Q style sheets (QSS)
+        self.__root.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.__root.setStyleSheet("""
             QFrame#Window {
                 background-color: white;
                 border-radius: 15px;
             }
-        """)  # remove this when we add QSS (qt stylesheets)
-
-        root_layout: QVBoxLayout = make_box_layout(QVBoxLayout, self.__banner,
-                                                   spacing = 10, margins = (12, 12, 12, 12))
-        root.setLayout(root_layout)
-
-        body: QHBoxLayout = QHBoxLayout()
-        body.setSpacing(10)
-        root_layout.addLayout(body, 1)
-
-        outer: QVBoxLayout = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(root)
-
-        self._connect_signals()
+        """)
 
     def _init_window(self) -> None:
         self.setWindowTitle(Project.NAME)
@@ -80,6 +83,9 @@ class MainWindow(QWidget):
         # Banner buttons
         self.__banner.minimize_requested.connect(self.showMinimized)
         self.__banner.close_requested.connect(self.close)
+        # Worker connectivity
+        self.__worker.favorites_changed.connect(self._on_favorites_changed)
+        self.__worker.error.connect(self._on_error)
 
     @Slot(object)
     def _on_favorites_changed(self, favorites: Sequence[object]) -> None:
