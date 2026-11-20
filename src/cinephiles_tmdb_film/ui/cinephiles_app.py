@@ -12,7 +12,7 @@ Created: 2026-11-19
 from PySide6.QtWidgets import QApplication
 
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
-from cinephiles_tmdb_film.ui.main_window import CinephilesWindow
+from cinephiles_tmdb_film.ui.frames.main_window import CinephilesWindow
 
 
 class CinephilesApp:
