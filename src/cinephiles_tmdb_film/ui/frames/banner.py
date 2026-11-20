@@ -15,7 +15,7 @@ from PySide6.QtCore import Qt, Signal, Slot, SignalInstance
 from PySide6.QtGui import QMouseEvent, QWindow
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QLayout
 
-from cinephiles_tmdb_film.utils.constants import Project
+from cinephiles_tmdb_film.utils.constants import Project, STAGE_MARGINS
 from cinephiles_tmdb_film.ui.ui_helpers import *
 
 
@@ -54,7 +54,8 @@ class Banner(QFrame):
 
         layout: QLayout = box_layout(QHBoxLayout, fixed_spacer(8), self.__title,
                                      stretch_spacer(), self.__count, fixed_spacer(16),
-                                     self.__minimize, self.__close, spacing = 16, margins = (24, 0, 16, 0))
+                                     self.__minimize, self.__close, spacing = 16,
+                                     margins = uniform_margins(16, STAGE_MARGINS))
         self.setLayout(layout)
 
     @Slot(int)

@@ -27,6 +27,12 @@ class CinephilesApp:
         :return: GUI exit status code
         """
         app: QApplication = QApplication(list(args))
+        app.setStyleSheet(app.styleSheet() + """
+            * {
+                border: 1px solid red;
+            }
+        """)
+
         worker: FeedWorker = FeedWorker(api)
         window: MainWindow = MainWindow(worker)
         window.show()
