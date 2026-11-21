@@ -81,12 +81,18 @@ class MainWindow(QWidget):
         self.__worker.request_batch.emit()  # the worker remembers it until its feed is ready
 
     def _connect_signals(self) -> None:
-        # Banner buttons
+        # Banner -> MainWindow, enable window controls
         self.__banner.minimize_requested.connect(self.showMinimized)
         self.__banner.close_requested.connect(self.close)
-        # Worker connectivity
+        # Worker -> Banner, display favorite count
         self.__worker.favorites_changed.connect(self._on_favorites_changed)
+        # Worker -> MainWindow, error printing
         self.__worker.error.connect(self._on_error)
+        # Worker -> FilmSelect, assorted films ready to display
+        self.__worker.batch_ready.connect(self.__select.show_batch)
+        # FilmSelect -> Worker, movie selected & new film batch needed
+        self.__select.movie_picked.connect(self.__worker.toggle_favorite)
+        self.__select.batch_requested.connect(self.__worker.request_batch)
 
     @Slot(object)
     def _on_favorites_changed(self, favorites: Sequence[object]) -> None:

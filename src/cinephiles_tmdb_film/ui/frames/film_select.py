@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QPushButton, QVBoxLay
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.utils.constants import MOVIE_BATCH_SIZE
 from cinephiles_tmdb_film.ui.ui_helpers import *
+from cinephiles_tmdb_film.ui.frames.film_tile import MovieTile
 
 _Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
@@ -26,9 +27,9 @@ class FilmSelectFrame(QFrame):
     movie_picked: SignalInstance = Signal(object)
     batch_requested: SignalInstance = Signal()
 
-    _FRAME_FILM_HANDLE: str = "Select"
-    _LABEL_TITLE_HANDLE: str = "Select-Title"
-    _CONTROL_SKIP_HANDLE: str = "Select-Skip"
+    _SELECT_FRAME_HANDLE: str = "Select"
+    _SELECT_TITLE_HANDLE: str = "Select-Title"
+    _SELECT_SKIP_HANDLE: str = "Select-Skip"
 
     _LABEL_TITLE_TEXT: str = "Film Select"
     _CONTROL_SKIP_TEXT: str = "Skip / Load 8 New Films"
@@ -43,10 +44,10 @@ class FilmSelectFrame(QFrame):
         :param parent: (Optional) Parent owner of the frame
         """
         super().__init__(parent)
-        self.setObjectName(self._FRAME_FILM_HANDLE)
+        self.setObjectName(self._SELECT_FRAME_HANDLE)
         self.__locked: bool = False  # fail-safe check to determine if controls can respond to actions
 
-        header: QLabel = widget(QLabel, self._LABEL_TITLE_HANDLE, self._LABEL_TITLE_TEXT)
+        header: QLabel = widget(QLabel, self._SELECT_TITLE_HANDLE, self._LABEL_TITLE_TEXT)
         self.__grid: QGridLayout = self._make_grid()
         self._initialize_cards()
 
@@ -61,7 +62,7 @@ class FilmSelectFrame(QFrame):
 
     @classmethod
     def _make_skip_button(cls) -> QPushButton:
-        skip_button: QPushButton = widget(QPushButton, cls._CONTROL_SKIP_HANDLE, cls._CONTROL_SKIP_TEXT)
+        skip_button: QPushButton = widget(QPushButton, cls._SELECT_SKIP_HANDLE, cls._CONTROL_SKIP_TEXT)
         skip_button.setFixedHeight(40)
         skip_button.setCursor(Qt.CursorShape.PointingHandCursor)
         return skip_button
@@ -78,12 +79,11 @@ class FilmSelectFrame(QFrame):
     def _initialize_cards(self) -> None:
         self.__tiles: list[MovieTile] = list()
         for i in range(MOVIE_BATCH_SIZE):
-            pass  # TODO: make movie tile class
-            # tile: MovieTile = MovieTile()
-            # tile.clicked.connect(self._on_tile_clicked)  # inform each tile how to signal a select
-            #self.__tiles.append(tile)
-            #self.__grid.addWidget(tile, i // self._COLUMNS, i % self._COLUMNS,
-            #                      _Alignment.AlignHCenter | _Alignment.AlignTop)
+            tile: MovieTile = MovieTile()
+            tile.clicked.connect(self._on_tile_clicked)  # inform each tile how to signal a select
+            self.__tiles.append(tile)
+            self.__grid.addWidget(tile, i // self._COLUMNS, i % self._COLUMNS,
+                                  _Alignment.AlignHCenter | _Alignment.AlignTop)
         for column in range(self._COLUMNS):
             self.__grid.setColumnStretch(column, 1)  # spread out tiles evenly
 

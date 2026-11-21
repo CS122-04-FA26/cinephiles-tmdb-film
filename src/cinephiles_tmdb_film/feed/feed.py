@@ -71,8 +71,8 @@ class MovieFeed:
         """
         if not self.has_batch:
             raise RuntimeError(f"insufficient prepared movies for batch request:"
-                               f" {len(self.__cards)}/{self._FEED_BATCH_SIZE}")
-        return tuple(self.__cards.popleft() for _ in range(self._FEED_BATCH_SIZE))
+                               f" {len(self.__cards)}/{MOVIE_BATCH_SIZE}")
+        return tuple(self.__cards.popleft() for _ in range(MOVIE_BATCH_SIZE))
 
     def favorite(self, movie: Movie | int) -> bool:
         """
@@ -117,7 +117,7 @@ class MovieFeed:
         """
         :return: True if the feed has enough movie cards to distribute a batch
         """
-        return len(self.__cards) >= self._FEED_BATCH_SIZE
+        return len(self.__cards) >= MOVIE_BATCH_SIZE
 
     @property
     def full(self) -> bool:

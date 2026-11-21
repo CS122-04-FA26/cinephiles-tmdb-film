@@ -29,8 +29,8 @@ class BannerFrame(QFrame):
     _BANNER_HANDLE: str = "Banner"
     _BANNER_TITLE_HANDLE: str = "Banner-Title"
     _BANNER_COUNT_HANDLE: str = "Banner-Count"
-    _CONTROL_MINIMIZE_HANDLE: str = "Control-Minimize"
-    _CONTROL_CLOSE_HANDLE: str = "Control-Close"
+    _BANNER_MINIMIZE_HANDLE: str = "Banner-Minimize"
+    _BANNER_CLOSE_HANDLE: str = "Banner-Close"
 
     _BANNER_COUNT_FMT: str = "Favorite Films Selected: {count}"
 
@@ -47,9 +47,9 @@ class BannerFrame(QFrame):
 
         # Main window is removing default OS buttons, so we must re-make them
         self.__minimize: QPushButton = self._make_control(
-            self._CONTROL_MINIMIZE_HANDLE, "━", self.minimize_requested)
+            self._BANNER_MINIMIZE_HANDLE, "━", self.minimize_requested)
         self.__close: QPushButton = self._make_control(
-            self._CONTROL_CLOSE_HANDLE, "✖", self.close_requested)
+            self._BANNER_CLOSE_HANDLE, "✖", self.close_requested)
         self.set_picked_count(0)
 
         layout: QLayout = box_layout(QHBoxLayout, fixed_spacer(8), self.__title,

@@ -36,5 +36,5 @@ class CinephilesApp:
         worker: FeedWorker = FeedWorker(api)
         window: MainWindow = MainWindow(worker)
         window.show()
-        # window.start()  # begins the worker thread
+        window.start()  # begins the worker thread
         return app.exec()
