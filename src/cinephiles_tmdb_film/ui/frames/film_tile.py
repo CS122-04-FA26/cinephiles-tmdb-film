@@ -12,8 +12,8 @@ Created: 2026-11-21
 from typing import Optional
 from datetime import datetime
 
-from PySide6.QtCore import Qt, Signal, SignalInstance
-from PySide6.QtGui import QImage, QMouseEvent, QPixmap
+from PySide6.QtCore import Qt, Signal, SignalInstance, QSize
+from PySide6.QtGui import QImage, QMouseEvent, QPixmap, QResizeEvent
 from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
 
 from cinephiles_tmdb_film.models.data_model import Movie
@@ -35,6 +35,7 @@ class MovieTile(QFrame):
         self.setObjectName(self._TILE_FRAME_HANDLE)
 
         self.__movie: Optional[Movie] = None  # current movie being displayed
+        self.__image: Optional[QImage] = None  # current image being displayed
 
         self.__poster: QLabel = widget(QLabel, self._TILE_POSTER_HANDLE)  # labels are used for images as well
         self.__poster.setAlignment(_Alignment.AlignCenter)
@@ -60,8 +61,8 @@ class MovieTile(QFrame):
         :param image: Full-size poster
         """
         self.__movie = movie
-        pix_map: QPixmap = self._make_pixmap(image)
-        self.__poster.setPixmap(pix_map)
+        self.__image = image
+        self.__poster.setPixmap(QPixmap.fromImage(image))
         self.__caption.setText(movie.title)
         self.__caption.setToolTip(movie.title)
         year: int = datetime.strptime(movie.release_date, "%Y-%m-%d").year
@@ -73,8 +74,10 @@ class MovieTile(QFrame):
         Erases the current move from the tile
         """
         self.__movie = None
+        self.__image = None
         self.__poster.clear()
         self.__caption.clear()
+        self.__release.clear()
         self.__caption.setToolTip("")
         self.unsetCursor()  # indicate the frame is no-longer clickable
 
@@ -99,6 +102,24 @@ class MovieTile(QFrame):
                 return True
         return False
 
-    @staticmethod
-    def _make_pixmap(image: QImage) -> QPixmap:
-        return QPixmap.fromImage(image)
+    def _update_poster_pixmap(self, max_height: int, max_width: Optional[int] = None) -> None:  # scale images
+        if self.__image is None or self.__image.isNull() or max_height <= 0: return
+        # On modern monitors, 1 image pixel might be displayed by many physical pixels
+        # Thus, when rescaling, we need to first scale the image by the monitor's dpr.
+        dpr: float = self.devicePixelRatioF()
+        target_h: int = max(1, round(max_height * dpr))
+        target_w: int = max(1, round(target_h * (2 / 3)))
+        if max_width is not None:
+            if max_width <= 0: return  # invalid image size
+            max_w_px: int = max(1, round(max_width * dpr))
+            target_w = min(target_w, max_w_px)  # constrain by max width
+        scaled: QImage = self.__image.scaled(target_w, target_h,
+                                             Qt.AspectRatioMode.KeepAspectRatio,
+                                             Qt.TransformationMode.SmoothTransformation)
+        pixmap: QPixmap = QPixmap.fromImage(scaled)
+        pixmap.setDevicePixelRatio(dpr)  # inform Qt that the image was scaled by dpr
+        self.__poster.setPixmap(pixmap)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # fix image scaling to automatically fit bounds
+        size: QSize = event.size()
+        self._update_poster_pixmap(size.height(), size.width())

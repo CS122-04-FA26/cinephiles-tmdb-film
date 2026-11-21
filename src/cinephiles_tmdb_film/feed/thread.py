@@ -45,9 +45,10 @@ class FeedWorker(QObject):
 
         self.__timer: Optional[QTimer] = None  # QTimer is bound to the thread that creates it, so wait to do so
 
-        A = (self.__thread.started, self.request_batch, self.toggle_favorite, self._stop_requested)
-        B = (self._start, self._on_request_batch, self._on_toggle_favorite, self._on_stop)
+        A = (self.request_batch, self.toggle_favorite, self._stop_requested)
+        B = (self._on_request_batch, self._on_toggle_favorite, self._on_stop)
         for signal, slot in zip(A, B): signal.connect(slot, Qt.ConnectionType.QueuedConnection)
+        self.__thread.started.connect(self._start)  # start cannot be a queued connection
 
     def launch(self) -> None:
         """

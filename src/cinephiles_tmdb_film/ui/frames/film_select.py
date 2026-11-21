@@ -58,7 +58,7 @@ class FilmSelectFrame(QFrame):
                                          spacing = 12, margins = (20, 16, 20 ,20))
         layout.setStretch(1, 1)  # gives the grid stretching priority over everything else
         self.setLayout(layout)
-        self._mutate_lock(True)  # cold start-up, first batch is not ready yet, so leave locked
+        self.lock()  # cold start-up, first batch is not ready yet, so leave locked
 
     @classmethod
     def _make_skip_button(cls) -> QPushButton:
@@ -111,8 +111,8 @@ class FilmSelectFrame(QFrame):
         """
         for tile, (movie, image) in zip(self.__tiles, cards):
             tile.set_card(movie, image)
-        self.__locked = False
         self._mutate_lock(False)  # disable the lock
+        self.__locked = False
 
     def _mutate_lock(self, state: bool) -> None:  # True: lock, False: unlock
         if self.__locked == state: return  # should never occur
@@ -126,6 +126,7 @@ class FilmSelectFrame(QFrame):
         if self.__locked: return
         self.lock()
         self.movie_picked.emit(movie)  # inform backend that statistics must be updated
+        for tile in self.__tiles: tile.clear()  # prevent stale images
         self.batch_requested.emit()
 
     @Slot()
