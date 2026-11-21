@@ -27,12 +27,12 @@ from cinephiles_tmdb_film.models.statistics.metrics.era_stat import EraStatistic
 from cinephiles_tmdb_film.models.statistics.metrics.genre_stat import GenreStatistic
 from cinephiles_tmdb_film.models.statistics.metrics.rating_stat import RatingStatistic
 from cinephiles_tmdb_film.models.statistics.metrics.runtime_stat import RuntimeStatistic
+from cinephiles_tmdb_film.utils.constants import MOVIE_BATCH_SIZE
 
 type MovieCard = tuple[Movie, QImage]
 
 
 class MovieFeed:
-    _FEED_BATCH_SIZE: int = 8  # amount of movie cards to be fed to callers
     _FEED_NUM_BATCHES: int = 4  # total number of batches we can have prepared
 
     def __init__(self, client: TMDBClient) -> None:
@@ -41,7 +41,7 @@ class MovieFeed:
         self.__favorites: FavoritesManager = FavoritesManager(self.__gateway)
         self.__discovery: DiscoveryPool = DiscoveryPool(self.__gateway, self.__favorites)
         self.__cards: deque[MovieCard] = deque()
-        self.__capacity: int = self._FEED_BATCH_SIZE * self._FEED_NUM_BATCHES
+        self.__capacity: int = MOVIE_BATCH_SIZE * self._FEED_NUM_BATCHES
         self.__banned: set[int] = set()  # unlikely this is needed, for problematic films
 
     def step(self) -> None:

@@ -24,10 +24,11 @@ SEED: int = 529182339101  # comment-out this line to use a random seed instead
 if "SEED" not in globals():
     SEED: int = randbits(64)  # backup in case seed not defined
 
+# -------- GUI Configuration -------- #
 WINDOW_WIDTH: int = 920
 WINDOW_HEIGHT: int = 680
-
 STAGE_MARGINS: int = 12
+MOVIE_BATCH_SIZE: int = 8
 
 type JSO = dict[str, Any]  # JSO => JSON Object
 

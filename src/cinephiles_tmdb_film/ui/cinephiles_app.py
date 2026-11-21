@@ -31,7 +31,7 @@ class CinephilesApp:
             * {
                 border: 1px solid red;
             }
-        """)
+        """)  # for debug purposes, draws layout boundaries
 
         worker: FeedWorker = FeedWorker(api)
         window: MainWindow = MainWindow(worker)

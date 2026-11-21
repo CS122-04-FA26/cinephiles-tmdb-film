@@ -17,7 +17,8 @@ from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
 
-from cinephiles_tmdb_film.ui.frames.banner import Banner
+from cinephiles_tmdb_film.ui.frames.banner import BannerFrame
+from cinephiles_tmdb_film.ui.frames.film_select import FilmSelectFrame
 from cinephiles_tmdb_film.utils.constants import Project, WINDOW_WIDTH, WINDOW_HEIGHT, STAGE_MARGINS
 from cinephiles_tmdb_film.feed.thread import FeedWorker
 from cinephiles_tmdb_film.ui.ui_helpers import *
@@ -35,13 +36,14 @@ class MainWindow(QWidget):
         self.__shut_down: bool = False
 
         self._init_window()
-        self.__banner: Banner = Banner()
+        self.__banner: BannerFrame = BannerFrame()
+        self.__select: FilmSelectFrame = FilmSelectFrame()
         self.__body: QHBoxLayout = self._build_layout()
         self._apply_temp_styles()
         self._connect_signals()
 
     def _build_layout(self) -> QHBoxLayout:  # body consists of the primary elements of the GUI
-        body: QHBoxLayout = box_layout(QHBoxLayout, spacing = 10,
+        body: QHBoxLayout = box_layout(QHBoxLayout, self.__select, spacing = 10,
                                        margins = (STAGE_MARGINS, 0, STAGE_MARGINS, STAGE_MARGINS))
         self.__root: QFrame = widget(QFrame, self._FRAME_WINDOW_HANDLE, self)
         root_layout: QVBoxLayout = box_layout(QVBoxLayout, self.__banner, body, spacing = 10)

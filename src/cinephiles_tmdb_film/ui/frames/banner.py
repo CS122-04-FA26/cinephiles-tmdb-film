@@ -19,8 +19,8 @@ from cinephiles_tmdb_film.utils.constants import Project, STAGE_MARGINS
 from cinephiles_tmdb_film.ui.ui_helpers import *
 
 
-class Banner(QFrame):
-    HEIGHT: Final[int] = 52
+class BannerFrame(QFrame):
+    HEIGHT: Final[int] = 62
 
     minimize_requested: SignalInstance = Signal()
     close_requested: SignalInstance = Signal()
@@ -36,7 +36,7 @@ class Banner(QFrame):
 
     def __init__(self, parent: Optional[QFrame] = None) -> None:
         """
-        :param title: Project name shown on the left
+        :param parent: (Optional) Parent owner of the frame
         """
         super().__init__(parent)
         self.setObjectName(self._BANNER_HANDLE)
