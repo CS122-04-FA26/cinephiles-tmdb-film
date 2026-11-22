@@ -107,10 +107,12 @@ class FilmSelectFrame(QFrame):
             tile: MovieTile = MovieTile()
             tile.clicked.connect(self._on_tile_clicked)  # inform each tile how to signal a select
             self.__tiles.append(tile)
-            self.__grid.addWidget(tile, i // self._COLUMNS, i % self._COLUMNS,
-                                  _Alignment.AlignHCenter | _Alignment.AlignTop)
+            self.__grid.addWidget(tile, i // self._COLUMNS, i % self._COLUMNS)
+        # Spread out rows & columns evenly
         for column in range(self._COLUMNS):
-            self.__grid.setColumnStretch(column, 1)  # spread out tiles evenly
+            self.__grid.setColumnStretch(column, 1)
+        for row in range(self._ROWS):
+            self.__grid.setRowStretch(row, 1)
 
     def _mutate_lock(self, state: bool) -> None:  # True: lock, False: unlock
         if self.__locked == state: return  # should never occur
