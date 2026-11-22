@@ -20,12 +20,12 @@ from datetime import datetime
 
 CURRENT_DATE: Final[datetime] = datetime.now()
 
-SEED: int = 52931234459101  # comment-out this line to use a random seed instead
+SEED: int = 5322344159101  # comment-out this line to use a random seed instead
 if "SEED" not in globals():
     SEED: int = randbits(64)  # backup in case seed not defined
 
 # -------- GUI Configuration -------- #
-WINDOW_WIDTH: int = 1020
+WINDOW_WIDTH: int = 1320
 WINDOW_HEIGHT: int = 740
 STAGE_MARGINS: int = 12
 MOVIE_BATCH_SIZE: int = 8

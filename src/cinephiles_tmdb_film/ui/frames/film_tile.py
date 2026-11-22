@@ -63,12 +63,12 @@ class MovieTile(QFrame):
         self.__movie = movie
         self.__image = image
         self.__title = movie.title
-        if self.__size is None:
-            self.__poster.setPixmap(QPixmap.fromImage(image))
-        else: self._update_poster_pixmap(self.__size.height(), self.__size.width())
         self.__caption.setText(movie.title)
-        self._sync_caption_elision(self.__size.width())
         self.__caption.setToolTip(movie.title)
+        if self.__size is not None:  # attempt to fix caption/poster dimensions
+            self._update_poster_pixmap(self.__size.height(), self.__size.width())
+            self._sync_caption_elision(self.__size.width())
+        else: self.__poster.setPixmap(QPixmap.fromImage(image))
         year: int = datetime.strptime(movie.release_date, "%Y-%m-%d").year
         self.__release.setText(str(year))
         self.setCursor(Qt.CursorShape.PointingHandCursor)  # indicate frame is clickable

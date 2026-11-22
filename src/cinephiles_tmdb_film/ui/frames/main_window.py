@@ -43,13 +43,12 @@ class MainWindow(QWidget):
         self._connect_signals()
 
     def _build_layout(self) -> QHBoxLayout:  # body consists of the primary elements of the GUI
-        body: QHBoxLayout = box_layout(QHBoxLayout, self.__select, fixed_spacer(300), spacing = 10,
-                                       margins = (STAGE_MARGINS, 0, STAGE_MARGINS, STAGE_MARGINS))
+        body: QHBoxLayout = box_layout(QHBoxLayout, fixed_spacer(300), self.__select, fixed_spacer(300),
+                                       spacing = 10, margins = (STAGE_MARGINS, 0, STAGE_MARGINS, STAGE_MARGINS))
         self.__root: QFrame = widget(QFrame, self._FRAME_WINDOW_HANDLE, self)
         root_layout: QVBoxLayout = box_layout(QVBoxLayout, self.__banner, body, spacing = 10)
         root_layout.setStretchFactor(body, 1)  # ensures body gets extra space while banner does not
         self.__root.setLayout(root_layout)
-
         outer: QVBoxLayout = box_layout(QVBoxLayout, self.__root, margins = square_margins(0))
         self.setLayout(outer)
         return body
