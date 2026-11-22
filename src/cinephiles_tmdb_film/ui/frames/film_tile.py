@@ -12,9 +12,9 @@ Created: 2026-11-21
 from typing import Optional
 from datetime import datetime
 
-from PySide6.QtCore import Qt, Signal, SignalInstance, QSize
+from PySide6.QtCore import Qt, Signal, SignalInstance, QSize, QPoint
 from PySide6.QtGui import QImage, QMouseEvent, QPixmap, QResizeEvent
-from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
+from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QSizePolicy
 
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.ui.ui_helpers import *
@@ -34,15 +34,15 @@ class MovieTile(QFrame):
         super().__init__(parent)
         self.setObjectName(self._TILE_FRAME_HANDLE)
 
-        self.__movie: Optional[Movie] = None  # current movie being displayed
-        self.__image: Optional[QImage] = None  # current image being displayed
+        # Current movie display information
+        self.__title: str = ""
+        self.__movie: Optional[Movie] = None
+        self.__image: Optional[QImage] = None
+        self.__size: Optional[QSize] = None
 
         self.__poster: QLabel = widget(QLabel, self._TILE_POSTER_HANDLE)  # labels are used for images as well
         self.__poster.setAlignment(_Alignment.AlignCenter)
-
-        self.__caption: QLabel = widget(QLabel, self._TILE_CAPTION_HANDLE)
-        self.__caption.setAlignment(_Alignment.AlignHCenter | _Alignment.AlignTop)
-
+        self.__caption: QLabel = self._make_caption()
         self.__release: QLabel = widget(QLabel, self._TILE_RELEASE_HANDLE)
         self.__release.setAlignment(_Alignment.AlignHCenter | _Alignment.AlignTop)
 
@@ -62,7 +62,10 @@ class MovieTile(QFrame):
         """
         self.__movie = movie
         self.__image = image
-        self.__poster.setPixmap(QPixmap.fromImage(image))
+        self.__title = movie.title
+        if self.__size is None:
+            self.__poster.setPixmap(QPixmap.fromImage(image))
+        else: self._update_poster_pixmap(self.__size.height(), self.__size.width())
         self.__caption.setText(movie.title)
         self.__caption.setToolTip(movie.title)
         year: int = datetime.strptime(movie.release_date, "%Y-%m-%d").year
@@ -75,6 +78,7 @@ class MovieTile(QFrame):
         """
         self.__movie = None
         self.__image = None
+        self.__title = ""
         self.__poster.clear()
         self.__caption.clear()
         self.__release.clear()
@@ -88,19 +92,23 @@ class MovieTile(QFrame):
         """
         return self.__movie is not None
 
+    def resizeEvent(self, event: QResizeEvent) -> None:  # fix image scaling to automatically fit bounds
+        size: QSize = event.size()
+        if not self.__size is None:
+            w, h = size.width(), size.height()
+            if w >= self.__size.width() and h >= self.__size.height():
+                self.__size = size  # try to figure out how the grid typically sizes its children
+        else: self.__size = size
+        self._update_poster_pixmap(self.__size.height(), self.__size.width())
+        self._sync_caption_elision(self.__size.width())
+        super().resizeEvent(event)
+
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         if (event.button() == Qt.MouseButton.LeftButton
                 and self.isEnabled() and self.__movie is not None
                 and self._clicked_content(event.position().toPoint())):
-            print(f"User clicked {self.__movie.title}")
-            self.clicked.emit(self.self.__movie)
+            self.clicked.emit(self.__movie)
         super().mouseReleaseEvent(event)
-
-    def _clicked_content(self, position: QPoint) -> bool:
-        for element in (self.__poster, self.__caption, self.__release):
-            if element.geometry().contains(position):
-                return True
-        return False
 
     def _update_poster_pixmap(self, max_height: int, max_width: Optional[int] = None) -> None:  # scale images
         if self.__image is None or self.__image.isNull() or max_height <= 0: return
@@ -120,6 +128,22 @@ class MovieTile(QFrame):
         pixmap.setDevicePixelRatio(dpr)  # inform Qt that the image was scaled by dpr
         self.__poster.setPixmap(pixmap)
 
-    def resizeEvent(self, event: QResizeEvent) -> None:  # fix image scaling to automatically fit bounds
-        size: QSize = event.size()
-        self._update_poster_pixmap(size.height(), size.width())
+    def _clicked_content(self, position: QPoint) -> bool:  # check user actually clicked on an element
+        for element in (self.__poster, self.__caption, self.__release):
+            if element.geometry().contains(position):
+                return True
+        return False
+
+    def _sync_caption_elision(self, target_width: int) -> None:  # ensure title text cannot escape its bounding box
+        elided: str = self.__caption.fontMetrics().elidedText(self.__title,
+            Qt.TextElideMode.ElideRight, max(0, target_width))
+        if elided != self.__caption.text():
+            self.__caption.setText(elided)
+
+    @classmethod
+    def _make_caption(cls) -> QLabel:
+        label: QLabel = widget(QLabel, cls._TILE_CAPTION_HANDLE)
+        label.setAlignment(_Alignment.AlignHCenter | _Alignment.AlignTop)
+        label.setWordWrap(False)
+        label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        return label

@@ -43,7 +43,7 @@ class MainWindow(QWidget):
         self._connect_signals()
 
     def _build_layout(self) -> QHBoxLayout:  # body consists of the primary elements of the GUI
-        body: QHBoxLayout = box_layout(QHBoxLayout, self.__select, spacing = 10,
+        body: QHBoxLayout = box_layout(QHBoxLayout, self.__select, fixed_spacer(300), spacing = 10,
                                        margins = (STAGE_MARGINS, 0, STAGE_MARGINS, STAGE_MARGINS))
         self.__root: QFrame = widget(QFrame, self._FRAME_WINDOW_HANDLE, self)
         root_layout: QVBoxLayout = box_layout(QVBoxLayout, self.__banner, body, spacing = 10)

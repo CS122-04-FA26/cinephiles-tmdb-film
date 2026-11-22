@@ -25,8 +25,8 @@ if "SEED" not in globals():
     SEED: int = randbits(64)  # backup in case seed not defined
 
 # -------- GUI Configuration -------- #
-WINDOW_WIDTH: int = 920
-WINDOW_HEIGHT: int = 680
+WINDOW_WIDTH: int = 1020
+WINDOW_HEIGHT: int = 740
 STAGE_MARGINS: int = 12
 MOVIE_BATCH_SIZE: int = 8
 

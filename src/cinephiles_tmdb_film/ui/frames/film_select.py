@@ -60,33 +60,6 @@ class FilmSelectFrame(QFrame):
         self.setLayout(layout)
         self.lock()  # cold start-up, first batch is not ready yet, so leave locked
 
-    @classmethod
-    def _make_skip_button(cls) -> QPushButton:
-        skip_button: QPushButton = widget(QPushButton, cls._SELECT_SKIP_HANDLE, cls._CONTROL_SKIP_TEXT)
-        skip_button.setFixedHeight(40)
-        skip_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        return skip_button
-
-    @classmethod
-    def _make_grid(cls) -> QGridLayout:
-        grid: QGridLayout = QGridLayout()
-        grid.setHorizontalSpacing(12)
-        grid.setVerticalSpacing(16)
-        # If we have an un-even movie count, we want the movies to start from top left
-        grid.setAlignment(_Alignment.AlignLeft | _Alignment.AlignTop)
-        return grid
-
-    def _initialize_cards(self) -> None:
-        self.__tiles: list[MovieTile] = list()
-        for i in range(MOVIE_BATCH_SIZE):
-            tile: MovieTile = MovieTile()
-            tile.clicked.connect(self._on_tile_clicked)  # inform each tile how to signal a select
-            self.__tiles.append(tile)
-            self.__grid.addWidget(tile, i // self._COLUMNS, i % self._COLUMNS,
-                                  _Alignment.AlignHCenter | _Alignment.AlignTop)
-        for column in range(self._COLUMNS):
-            self.__grid.setColumnStretch(column, 1)  # spread out tiles evenly
-
     @property
     def locked(self) -> bool:
         """
@@ -114,13 +87,6 @@ class FilmSelectFrame(QFrame):
         self._mutate_lock(False)  # disable the lock
         self.__locked = False
 
-    def _mutate_lock(self, state: bool) -> None:  # True: lock, False: unlock
-        if self.__locked == state: return  # should never occur
-        enabled: bool = not state
-        self.__skip_button.setEnabled(enabled)
-        for tile in self.__tiles:
-            tile.setEnabled(enabled)
-
     @Slot(int)
     def _on_tile_clicked(self, movie: Movie) -> None:  # favorite chosen & user wants new set of movies
         if self.__locked: return
@@ -134,3 +100,37 @@ class FilmSelectFrame(QFrame):
         if self.__locked: return
         self.lock()
         self.batch_requested.emit()
+
+    def _initialize_cards(self) -> None:
+        self.__tiles: list[MovieTile] = list()
+        for i in range(MOVIE_BATCH_SIZE):
+            tile: MovieTile = MovieTile()
+            tile.clicked.connect(self._on_tile_clicked)  # inform each tile how to signal a select
+            self.__tiles.append(tile)
+            self.__grid.addWidget(tile, i // self._COLUMNS, i % self._COLUMNS,
+                                  _Alignment.AlignHCenter | _Alignment.AlignTop)
+        for column in range(self._COLUMNS):
+            self.__grid.setColumnStretch(column, 1)  # spread out tiles evenly
+
+    def _mutate_lock(self, state: bool) -> None:  # True: lock, False: unlock
+        if self.__locked == state: return  # should never occur
+        enabled: bool = not state
+        self.__skip_button.setEnabled(enabled)
+        for tile in self.__tiles:
+            tile.setEnabled(enabled)
+
+    @classmethod
+    def _make_skip_button(cls) -> QPushButton:
+        skip_button: QPushButton = widget(QPushButton, cls._SELECT_SKIP_HANDLE, cls._CONTROL_SKIP_TEXT)
+        skip_button.setFixedHeight(40)
+        skip_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        return skip_button
+
+    @classmethod
+    def _make_grid(cls) -> QGridLayout:
+        grid: QGridLayout = QGridLayout()
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(16)
+        # If we have an un-even movie count, we want the movies to start from top left
+        grid.setAlignment(_Alignment.AlignLeft | _Alignment.AlignTop)
+        return grid
