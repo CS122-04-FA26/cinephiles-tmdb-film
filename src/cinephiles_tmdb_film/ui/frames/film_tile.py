@@ -67,6 +67,7 @@ class MovieTile(QFrame):
             self.__poster.setPixmap(QPixmap.fromImage(image))
         else: self._update_poster_pixmap(self.__size.height(), self.__size.width())
         self.__caption.setText(movie.title)
+        self._sync_caption_elision(self.__size.width())
         self.__caption.setToolTip(movie.title)
         year: int = datetime.strptime(movie.release_date, "%Y-%m-%d").year
         self.__release.setText(str(year))

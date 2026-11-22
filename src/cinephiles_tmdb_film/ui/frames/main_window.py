@@ -15,7 +15,7 @@ from typing import Optional, Sequence
 
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QToolTip
 
 from cinephiles_tmdb_film.ui.frames.banner import BannerFrame
 from cinephiles_tmdb_film.ui.frames.film_select import FilmSelectFrame

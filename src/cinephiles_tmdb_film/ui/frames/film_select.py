@@ -32,7 +32,7 @@ class FilmSelectFrame(QFrame):
     _SELECT_SKIP_HANDLE: str = "Select-Skip"
 
     _LABEL_TITLE_TEXT: str = "Film Select"
-    _CONTROL_SKIP_TEXT: str = "Skip / Load 8 New Films"
+    _CONTROL_SKIP_TEXT: str = f"Skip / Load {MOVIE_BATCH_SIZE} New Films"
 
     # Create number of columns / rows of film cards that maintain the ratio
     _COLUMNS_TO_ROWS_RATIO: int = 2  # 2 columns per 1 rows
