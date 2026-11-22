@@ -15,18 +15,17 @@ from typing import Optional, Sequence
 
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QToolTip
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
 
 from cinephiles_tmdb_film.ui.frames.banner import BannerFrame
 from cinephiles_tmdb_film.ui.frames.film_select import FilmSelectFrame
-from cinephiles_tmdb_film.ui.frames.film_tile import MovieTile
+from cinephiles_tmdb_film.ui.frames.spotlight import Spotlight
 from cinephiles_tmdb_film.utils.constants import Project, WINDOW_WIDTH, WINDOW_HEIGHT, STAGE_MARGINS
 from cinephiles_tmdb_film.feed.thread import FeedWorker
 from cinephiles_tmdb_film.ui.ui_helpers import *
 
 
 class MainWindow(QWidget):
-    _FRAME_WINDOW_HANDLE: str = "Window"
     _FRAME_WINDOW_HANDLE: str = "Window"
     _FRAME_WING_WIDTH: int = 300
 
@@ -40,7 +39,7 @@ class MainWindow(QWidget):
 
         self._init_window()
         self.__banner: BannerFrame = BannerFrame()
-        self.__spotlight: MovieTile = self._make_spotlight()
+        self.__spotlight: Spotlight = self._make_spotlight()
         self.__select: FilmSelectFrame = FilmSelectFrame()
         self.__body: QHBoxLayout = self._build_layout()
         self._apply_temp_styles()
@@ -105,7 +104,7 @@ class MainWindow(QWidget):
         self.__select.movie_picked.connect(self.__worker.toggle_favorite)
         self.__select.batch_requested.connect(self.__worker.request_batch)
         # FilmSelect -> Spotlight
-        self.__select.movie_hovered.connect(self.__spotlight.set_card)
+        self.__select.movie_hovered.connect(self.__spotlight.target)
         self.__select.hover_ended.connect(self.__spotlight.clear)
 
     @Slot(object)
@@ -116,7 +115,7 @@ class MainWindow(QWidget):
     def _on_error(self, message: str) -> None: print(message)  # back-end suffered an error
 
     @classmethod
-    def _make_spotlight(cls) -> MovieTile:
-        spotlight: MovieTile = MovieTile()
+    def _make_spotlight(cls) -> Spotlight:
+        spotlight: Spotlight = Spotlight()
         spotlight.setFixedWidth(cls._FRAME_WING_WIDTH)
         return spotlight

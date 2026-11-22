@@ -94,7 +94,6 @@ class FilmSelectFrame(QFrame):
         if self.__locked: return
         self.lock()
         self.movie_picked.emit(movie)  # inform backend that statistics must be updated
-        for tile in self.__tiles: tile.clear()  # prevent stale images
         self.batch_requested.emit()
 
     @Slot()
