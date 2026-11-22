@@ -19,6 +19,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QToolTip
 
 from cinephiles_tmdb_film.ui.frames.banner import BannerFrame
 from cinephiles_tmdb_film.ui.frames.film_select import FilmSelectFrame
+from cinephiles_tmdb_film.ui.frames.film_tile import MovieTile
 from cinephiles_tmdb_film.utils.constants import Project, WINDOW_WIDTH, WINDOW_HEIGHT, STAGE_MARGINS
 from cinephiles_tmdb_film.feed.thread import FeedWorker
 from cinephiles_tmdb_film.ui.ui_helpers import *
@@ -26,6 +27,8 @@ from cinephiles_tmdb_film.ui.ui_helpers import *
 
 class MainWindow(QWidget):
     _FRAME_WINDOW_HANDLE: str = "Window"
+    _FRAME_WINDOW_HANDLE: str = "Window"
+    _FRAME_WING_WIDTH: int = 300
 
     def __init__(self, worker: FeedWorker, parent: Optional[QWidget] = None) -> None:
         """
@@ -37,13 +40,15 @@ class MainWindow(QWidget):
 
         self._init_window()
         self.__banner: BannerFrame = BannerFrame()
+        self.__spotlight: MovieTile = self._make_spotlight()
         self.__select: FilmSelectFrame = FilmSelectFrame()
         self.__body: QHBoxLayout = self._build_layout()
         self._apply_temp_styles()
         self._connect_signals()
 
     def _build_layout(self) -> QHBoxLayout:  # body consists of the primary elements of the GUI
-        body: QHBoxLayout = box_layout(QHBoxLayout, fixed_spacer(300), self.__select, fixed_spacer(300),
+        body: QHBoxLayout = box_layout(QHBoxLayout,
+                                       self.__spotlight, self.__select, fixed_spacer(self._FRAME_WING_WIDTH),
                                        spacing = 10, margins = (STAGE_MARGINS, 0, STAGE_MARGINS, STAGE_MARGINS))
         self.__root: QFrame = widget(QFrame, self._FRAME_WINDOW_HANDLE, self)
         root_layout: QVBoxLayout = box_layout(QVBoxLayout, self.__banner, body, spacing = 10)
@@ -79,6 +84,13 @@ class MainWindow(QWidget):
         self.__worker.launch()
         self.__worker.request_batch.emit()  # the worker remembers it until its feed is ready
 
+    def closeEvent(self, event: QCloseEvent) -> None:  # override
+        if not self.__shut_down:  # avoid calling shutdown multiple times
+            self.__shut_down = True
+            self.hide()  # the worker may take a moment to finish its current step
+            self.__worker.shutdown()
+        super().closeEvent(event)
+
     def _connect_signals(self) -> None:
         # Banner -> MainWindow, enable window controls
         self.__banner.minimize_requested.connect(self.showMinimized)
@@ -92,6 +104,9 @@ class MainWindow(QWidget):
         # FilmSelect -> Worker, movie selected & new film batch needed
         self.__select.movie_picked.connect(self.__worker.toggle_favorite)
         self.__select.batch_requested.connect(self.__worker.request_batch)
+        # FilmSelect -> Spotlight
+        self.__select.movie_hovered.connect(self.__spotlight.set_card)
+        self.__select.hover_ended.connect(self.__spotlight.clear)
 
     @Slot(object)
     def _on_favorites_changed(self, favorites: Sequence[object]) -> None:
@@ -100,9 +115,8 @@ class MainWindow(QWidget):
     @Slot(str)
     def _on_error(self, message: str) -> None: print(message)  # back-end suffered an error
 
-    def closeEvent(self, event: QCloseEvent) -> None:  # override
-        if not self.__shut_down:  # avoid calling shutdown multiple times
-            self.__shut_down = True
-            self.hide()  # the worker may take a moment to finish its current step
-            self.__worker.shutdown()
-        super().closeEvent(event)
+    @classmethod
+    def _make_spotlight(cls) -> MovieTile:
+        spotlight: MovieTile = MovieTile()
+        spotlight.setFixedWidth(cls._FRAME_WING_WIDTH)
+        return spotlight

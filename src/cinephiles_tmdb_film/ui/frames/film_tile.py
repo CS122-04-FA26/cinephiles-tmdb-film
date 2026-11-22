@@ -24,6 +24,8 @@ _Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
 class MovieTile(QFrame):
     clicked: SignalInstance = Signal(object)  # Movie instance of which was clicked
+    hovered: SignalInstance = Signal(object, object)  # Movie, QImage (full-size poster)
+    hover_ended: SignalInstance = Signal()
 
     _TILE_FRAME_HANDLE: str = "Select-Tile"
     _TILE_POSTER_HANDLE: str = "Select-Tile-Poster"
@@ -59,6 +61,7 @@ class MovieTile(QFrame):
         self.__release.clear()
         self.__caption.setToolTip("")
         self.unsetCursor()  # indicate the frame is no-longer clickable
+        if self.underMouse(): self.hover_ended.emit()
 
     def set_card(self, movie: Movie, image: QImage) -> None:
         """
@@ -74,6 +77,7 @@ class MovieTile(QFrame):
         self.__caption.setToolTip(movie.title)
         self.__release.setText(self._format_movie_year(movie))
         self.setCursor(Qt.CursorShape.PointingHandCursor)  # indicate frame is clickable
+        if self.underMouse(): self._emit_hover()  # card may be inserted actively underneath cursor
 
     def resizeEvent(self, event: QResizeEvent) -> None:  # override: fix image scaling to automatically fit bounds
         super().resizeEvent(event)
@@ -85,6 +89,18 @@ class MovieTile(QFrame):
                 and self._clicked_content(event.position().toPoint())):
             self.clicked.emit(self.__movie)
         super().mouseReleaseEvent(event)
+
+    def enterEvent(self, event: QEnterEvent) -> None:  # override
+        super().enterEvent(event)
+        self._emit_hover()
+
+    def leaveEvent(self, event: QEvent) -> None:  # override
+        super().leaveEvent(event)
+        self.hover_ended.emit()
+
+    def _emit_hover(self) -> None:  # fire event if movie present
+        if self.__movie is not None and self.__poster.image is not None:
+            self.hovered.emit(self.__movie, self.__poster.image)
 
     @staticmethod
     def _format_movie_year(movie: Movie) -> str:

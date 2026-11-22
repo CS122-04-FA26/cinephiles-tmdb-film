@@ -26,6 +26,8 @@ _Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 class FilmSelectFrame(QFrame):
     movie_picked: SignalInstance = Signal(object)
     batch_requested: SignalInstance = Signal()
+    movie_hovered = Signal(object, object)
+    hover_ended = Signal()
 
     _SELECT_FRAME_HANDLE: str = "Select"
     _SELECT_TITLE_HANDLE: str = "Select-Title"
@@ -105,7 +107,10 @@ class FilmSelectFrame(QFrame):
         self.__tiles: list[MovieTile] = list()
         for i in range(MOVIE_BATCH_SIZE):
             tile: MovieTile = MovieTile()
-            tile.clicked.connect(self._on_tile_clicked)  # inform each tile how to signal a select
+            # Tile event connections
+            tile.clicked.connect(self._on_tile_clicked)
+            tile.hovered.connect(self.movie_hovered)
+            tile.hover_ended.connect(self.hover_ended)
             self.__tiles.append(tile)
             self.__grid.addWidget(tile, i // self._COLUMNS, i % self._COLUMNS)
         # Spread out rows & columns evenly
