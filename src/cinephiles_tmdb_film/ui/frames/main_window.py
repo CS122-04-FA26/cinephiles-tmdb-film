@@ -19,7 +19,8 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
 
 from cinephiles_tmdb_film.ui.frames.banner import BannerFrame
 from cinephiles_tmdb_film.ui.frames.film_select import FilmSelectFrame
-from cinephiles_tmdb_film.ui.frames.spotlight import Spotlight
+from cinephiles_tmdb_film.ui.frames.spotlight import SpotlightPanel
+from cinephiles_tmdb_film.ui.frames.taste_profile import TasteProfilePanel
 from cinephiles_tmdb_film.utils.constants import Project, WINDOW_WIDTH, WINDOW_HEIGHT, STAGE_MARGINS
 from cinephiles_tmdb_film.feed.thread import FeedWorker
 from cinephiles_tmdb_film.ui.ui_helpers import *
@@ -39,15 +40,16 @@ class MainWindow(QWidget):
 
         self._init_window()
         self.__banner: BannerFrame = BannerFrame()
-        self.__spotlight: Spotlight = self._make_spotlight()
+        self.__spotlight: SpotlightPanel = self._make_spotlight()
         self.__select: FilmSelectFrame = FilmSelectFrame()
+        self.__taste_profile: TasteProfilePanel = self._make_taste_profile()
         self.__body: QHBoxLayout = self._build_layout()
         self._apply_temp_styles()
         self._connect_signals()
 
     def _build_layout(self) -> QHBoxLayout:  # body consists of the primary elements of the GUI
         body: QHBoxLayout = box_layout(QHBoxLayout,
-                                       self.__spotlight, self.__select, fixed_spacer(self._FRAME_WING_WIDTH),
+                                       self.__spotlight, self.__select, self.__taste_profile,
                                        spacing = 10, margins = (STAGE_MARGINS, 0, STAGE_MARGINS, STAGE_MARGINS))
         self.__root: QFrame = widget(QFrame, self._FRAME_WINDOW_HANDLE, self)
         root_layout: QVBoxLayout = box_layout(QVBoxLayout, self.__banner, body, spacing = 10)
@@ -106,6 +108,8 @@ class MainWindow(QWidget):
         # FilmSelect -> Spotlight
         self.__select.movie_hovered.connect(self.__spotlight.target)
         self.__select.hover_ended.connect(self.__spotlight.clear)
+        # Worker -> Taste Profile, updating statistics
+        self.__worker.statistics_changed.connect(self.__taste_profile.set_statistics)
 
     @Slot(object)
     def _on_favorites_changed(self, favorites: Sequence[object]) -> None:
@@ -115,7 +119,13 @@ class MainWindow(QWidget):
     def _on_error(self, message: str) -> None: print(message)  # back-end suffered an error
 
     @classmethod
-    def _make_spotlight(cls) -> Spotlight:
-        spotlight: Spotlight = Spotlight()
+    def _make_taste_profile(cls) -> TasteProfilePanel:
+        taste_profile: TasteProfilePanel = TasteProfilePanel()
+        taste_profile.setFixedWidth(cls._FRAME_WING_WIDTH)
+        return taste_profile
+
+    @classmethod
+    def _make_spotlight(cls) -> SpotlightPanel:
+        spotlight: SpotlightPanel = SpotlightPanel()
         spotlight.setFixedWidth(cls._FRAME_WING_WIDTH)
         return spotlight

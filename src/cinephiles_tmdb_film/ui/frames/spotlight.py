@@ -22,7 +22,7 @@ from cinephiles_tmdb_film.ui.ui_helpers import *
 _Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
 
-class Spotlight(QFrame):
+class SpotlightPanel(QFrame):
     _SPOTLIGHT_FRAME_HANDLE: str = "Spotlight"
     _SPOTLIGHT_POSTER_HANDLE: str = "Spotlight-Poster"
     _SPOTLIGHT_TITLE_HANDLE: str = "Spotlight-Title"
