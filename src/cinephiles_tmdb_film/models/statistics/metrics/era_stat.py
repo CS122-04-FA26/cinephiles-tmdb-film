@@ -30,10 +30,20 @@ class _EraBucket(BucketEnum):
 
 
 class EraStatistic(BucketedStatistic[_EraBucket]):
-    _MIN_SAMPLES: int = 8
+    _DEFAULT_MIN_SAMPLES: int = 8
+    _DEFAULT_TITLE: str = "Preferred Cinematic Era"
 
-    def __init__(self) -> None:
-        super().__init__(self._MIN_SAMPLES, _EraBucket)
+    def __init__(self, title: Optional[str] = None, min_samples: Optional[int] = None,
+                 dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None) -> None:
+        """
+        :param title: (Optional) Subject name of what the statistic is measuring
+        :param min_samples: (Optional) Sample size which must be met or exceeded before assessments can be queried
+        :param dominance_thresh: (Optional) Total sample% share the 1st place key must have for convergence
+        :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
+        """
+        super().__init__(self._DEFAULT_TITLE if title is None else title,
+                         self._DEFAULT_MIN_SAMPLES if min_samples is None else min_samples,
+                         _EraBucket, dominance_thresh, separation_thresh)
 
     def _value(self, movie: Movie) -> Optional[float]:
         try:

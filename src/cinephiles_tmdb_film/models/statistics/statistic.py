@@ -21,14 +21,14 @@ from itertools import islice as take
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.utils.util import require_percentage
 
-# TODO: BaseStatistic should provide statistic title
-
 
 class BaseStatistic(ABC):
-    def __init__(self, min_samples: int) -> None:
+    def __init__(self, title: str, min_samples: int) -> None:
         """
+        :param title: Subject name of what the statistic is measuring
         :param min_samples: Sample size which must be met or exceeded before assessments can be queried
         """
+        self._title: str = title
         self._min_samples: int = min_samples
         self._samples: int = 0  # direct subclasses must mutate this value
 
@@ -62,6 +62,13 @@ class BaseStatistic(ABC):
         """
         pass
 
+    @property
+    def title(self) -> str:
+        """
+        :return: Subject name of what the statistic is measuring
+        """
+        return self._title
+
     @abstractmethod
     def _get_message(self) -> Optional[str]:  # see: `get_message`
         pass
@@ -78,14 +85,15 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
     _DEFAULT_DOMINANCE_THRESHOLD: float = 0.3
     _DEFAULT_SEPARATION_THRESHOLD: float = 0.15
 
-    def __init__(self, min_samples: int,
+    def __init__(self, title: str, min_samples: int,
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None) -> None:
         """
+        :param title: Subject name of what the statistic is measuring
         :param min_samples: Sample size which must be met or exceeded before assessments can be queried
         :param dominance_thresh: (Optional) Total sample% share the 1st place key must have for convergence
         :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
         """
-        super().__init__(min_samples)
+        super().__init__(title, min_samples)
         self._counters: Counter[_K] = Counter()
         self._dominance_thresh: float = self._DEFAULT_DOMINANCE_THRESHOLD \
             if dominance_thresh is None else require_percentage(dominance_thresh)
@@ -171,17 +179,18 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
 class DecayedStatistic(CountingStatistic[_K]):
     _DEFAULT_DECAY_FACTOR: float = 0.5  # each score drops half in value of the last
 
-    def __init__(self, min_samples: int,
+    def __init__(self, title: str, min_samples: int,
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None,
                  decay_factor: Optional[float] = None, max_elements: Optional[int] = None) -> None:
         """
+        :param title: Subject name of what the statistic is measuring
         :param min_samples: Sample size which must be met or exceeded before assessments can be queried
         :param dominance_thresh: (Optional) Total sample% share the 1st place key must have for convergence
         :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
         :param decay_factor: (Optional) Exponential rate of decay of subsequent elements (default: half)
         :param max_elements: (Optional) Maximum number of elements to be scored (default: unlimited)
         """
-        super().__init__(min_samples, dominance_thresh, separation_thresh)
+        super().__init__(title, min_samples, dominance_thresh, separation_thresh)
         self._decay_factor: float = self._DEFAULT_DECAY_FACTOR if\
             decay_factor is None else require_percentage(decay_factor)
         if max_elements is not None and max_elements <= 0:
@@ -222,15 +231,16 @@ _B = TypeVar("_B", bound = BucketEnum)
 
 
 class BucketedStatistic(CountingStatistic[_B]):
-    def __init__(self, min_samples: int, buckets: Iterable[_B],
+    def __init__(self, title: str, min_samples: int, buckets: Iterable[_B],
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None) -> None:
         """
+        :param title: Subject name of what the statistic is measuring
         :param min_samples: Sample size which must be met or exceeded before assessments can be queried
         :param buckets: Bucket enum class (or any iterable of buckets); each needs `lower_bound` & `display_name`
         :param dominance_thresh: (Optional) Total sample% share the 1st place key must have for convergence
         :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
         """
-        super().__init__(min_samples, dominance_thresh, separation_thresh)
+        super().__init__(title, min_samples, dominance_thresh, separation_thresh)
         self._ordered: tuple[_B, ...] = tuple(sorted(buckets, key = lambda b: b.lower_bound))
         self._bounds: list[float] = [b.lower_bound for b in self._ordered]  # parallel list for bisect
 

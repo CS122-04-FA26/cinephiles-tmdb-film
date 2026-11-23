@@ -23,11 +23,21 @@ class _RatingBucket(BucketEnum):
 
 
 class RatingStatistic(BucketedStatistic[_RatingBucket]):
-    _MIN_SAMPLES: int = 6
+    _DEFAULT_MIN_SAMPLES: int = 6
+    _DEFAULT_TITLE: str = "Critical Reception Alignment"
     _MIN_SCORE_COUNT: int = 250  # number of users required to rate the film in order for sample to count
 
-    def __init__(self) -> None:
-        super().__init__(self._MIN_SAMPLES, _RatingBucket)
+    def __init__(self, title: Optional[str] = None, min_samples: Optional[int] = None,
+                 dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None) -> None:
+        """
+        :param title: (Optional) Subject name of what the statistic is measuring
+        :param min_samples: (Optional) Sample size which must be met or exceeded before assessments can be queried
+        :param dominance_thresh: (Optional) Total sample% share the 1st place key must have for convergence
+        :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
+        """
+        super().__init__(self._DEFAULT_TITLE if title is None else title,
+                         self._DEFAULT_MIN_SAMPLES if min_samples is None else min_samples,
+                         _RatingBucket, dominance_thresh, separation_thresh)
 
     def _value(self, movie: Movie) -> Optional[float]:
         # Don't accept runtimes which don't meet a 'movie' standard
