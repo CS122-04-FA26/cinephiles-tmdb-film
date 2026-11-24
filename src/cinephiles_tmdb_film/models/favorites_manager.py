@@ -81,13 +81,17 @@ class FavoritesManager:
             self._update_stats(self.__map[movie_id])
         return True
 
-    def get_messages(self) -> Mapping[_StatClass, Optional[str]]:
+    def get_messages(self) -> tuple[tuple[_StatClass, str, Optional[str]], ...]:
         """
-        :return: Map of stat type to the current evaluation of the statistic
+        Retrieves the current evaluation messages of the statistics
+
+        Returned elements will always be of the form:
+        (StatisticType, StatisticTitle, StatisticMessage)
+        * where StatisticMessage can be None, if said statistic did not converge
+
+        :return: Current evaluation messages of the statistics
         """
-        return {
-            k: v.get_message() for k, v in self.__stats.items()
-        }
+        return tuple((k, v.title, v.get_message()) for k, v in self.__stats.items())
 
     @staticmethod
     def create_statistics() -> _StatRegistry:
@@ -96,14 +100,14 @@ class FavoritesManager:
 
         :return: map of all statistics, without inputs
         """
-        return {
+        return {  # order here dictates order on the GUI
             ActorStatistic: ActorStatistic(),
             ActressStatistic: ActressStatistic(),
             DirectorStatistic: DirectorStatistic(),
-            EraStatistic: EraStatistic(),
             GenreStatistic: GenreStatistic(),
-            RatingStatistic: RatingStatistic(),
-            RuntimeStatistic: RuntimeStatistic()
+            EraStatistic: EraStatistic(),
+            RuntimeStatistic: RuntimeStatistic(),
+            RatingStatistic: RatingStatistic()
         }
 
     def _update_stats(self, movie: Movie) -> None:

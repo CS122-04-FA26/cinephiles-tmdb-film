@@ -100,10 +100,8 @@ class MovieFeed:
         """
         :return: Consistently-ordered tuple of (Stat Title, Stat Message), filtered non-None
         """
-        stats: Mapping[type[BaseStatistic], Optional[str]] = self.__favorites.get_messages()
-        return tuple((s, message)
-            for t, s in self._STATISTIC_ADAPTER.items()
-            if (message := stats[t]) is not None)
+        stats: tuple[tuple[type[BaseStatistic], str, Optional[str]], ...] = self.__favorites.get_messages()
+        return tuple((title, message) for _, title, message in stats if message is not None)
 
     @property
     def favorites(self) -> tuple[Movie, ...]:
@@ -136,13 +134,3 @@ class MovieFeed:
                     return movie
                 # e.g. movie poster is not present, None, "", (), {}, False etc
                 self.__banned.add(movie_id)
-
-    _STATISTIC_ADAPTER: dict[type[BaseStatistic], str] = {  # BaseStatistic will provide this later on
-        ActorStatistic: "Favorite Actor",
-        ActressStatistic: "Favorite Actress",
-        DirectorStatistic: "Favorite Director",
-        GenreStatistic: "Preferred Genre",
-        EraStatistic: "Preferred Cinema Era",
-        RuntimeStatistic: "Preferred Film Length",
-        RatingStatistic: "Critical Reception Alignment",
-    }
