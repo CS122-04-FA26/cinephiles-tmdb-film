@@ -17,7 +17,8 @@ dependencies = [
     "requests>=2.31.0",
     "keyring>=24.0.0",
     "platformdirs>=4.0.0",
-    "pypika>=0.48.0"
+    "pypika>=0.48.0",
+    "matplotlib>=3.10"
 ]
 
 [tool.setuptools.packages.find]

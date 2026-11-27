@@ -11,6 +11,9 @@ Created: 2026-11-11
 
 from random import Random
 from typing import Any
+from collections import Counter
+
+import matplotlib.pyplot as plt
 
 from cinephiles_tmdb_film.utils.constants import SEED
 
@@ -28,3 +31,25 @@ def swap(lst: list, index_a: int, index_b: int) -> None:
     element: Any = lst[index_a]
     lst[index_a] = lst[index_b]
     lst[index_b] = element
+
+def plot_counter(counter: Mapping[Any, int | float], title: str, top_n: int = 8) -> bool:
+    if top_n <= 0 or not counter: return False
+
+    ordered: list[tuple[Any, int | float]] = sorted(counter.items(), key = lambda kv: kv[1], reverse = True)
+    if ordered[-1][1] < 0: raise ValueError(f"counter elements cannot be negative: {ordered[-1]}")
+
+    total: float = sum(count for _, count in counter.items())
+    if total <= 0: return False
+    top: list[tuple[Any, int | float]] = ordered[:top_n]
+
+    labels: list[str] = [str(key) for key, _ in top]
+    weights: list[float] = [round(100 * float(count) / total, 1) for _, count in top]
+
+    fig_size: tuple[float, float] = (10.0, max(4.0, len(labels) * 0.35))  # scale dynamically
+    _, ax = plt.subplots(figsize = fig_size)
+    ax.bar(labels[::-1], weights[::-1])  # reverse data
+    ax.set_ylabel("Share (%)")
+    ax.set_title(title)
+    plt.tight_layout()
+    plt.show()
+    return True

@@ -96,11 +96,3 @@ class TestStatistics(unittest.TestCase):
         self._assert_message(DirectorStatistic(), [
             272, 155, 49026, 8741, 76203, 500, 9654, 120467
         ], "Christopher Nolan")
-
-    def test_kevin_statistics1(self) -> None:  # Kevin's favorite movies using the program for a bit
-        movies: list[Movie] = self._movies([769, 388, 1542, 272, 1368337, 149, 278, 49047, 280, 137113, 539,
-                                            10530, 13475, 676, 165, 11688, 680, 1585, 10674, 1242419, 562,
-                                            76341, 11322, 11324, 7485, 1726, 140607, 63, 19908, 581, 710,
-                                            196, 329, 14537, 9806, 6479, 85, 857, 218, 603, 98, 9444, 438631,
-                                            872, 2024, 621, 9326, 111, 68718, 11252, 1781, 120, 122])
-        print()

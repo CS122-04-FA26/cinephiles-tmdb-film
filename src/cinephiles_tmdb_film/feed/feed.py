@@ -10,7 +10,7 @@ Created: 2026-11-18
 """
 
 from collections import deque
-from typing import Optional, Mapping
+from typing import Optional
 
 from PySide6.QtGui import QImage
 
@@ -21,12 +21,6 @@ from cinephiles_tmdb_film.feed.discovery import DiscoveryPool
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic
-from cinephiles_tmdb_film.models.statistics.entities.cast_stat import ActorStatistic, ActressStatistic
-from cinephiles_tmdb_film.models.statistics.entities.director_stat import DirectorStatistic
-from cinephiles_tmdb_film.models.statistics.metrics.era_stat import EraStatistic
-from cinephiles_tmdb_film.models.statistics.metrics.genre_stat import GenreStatistic
-from cinephiles_tmdb_film.models.statistics.metrics.rating_stat import RatingStatistic
-from cinephiles_tmdb_film.models.statistics.metrics.runtime_stat import RuntimeStatistic
 from cinephiles_tmdb_film.utils.constants import MOVIE_BATCH_SIZE
 
 type MovieCard = tuple[Movie, QImage]
