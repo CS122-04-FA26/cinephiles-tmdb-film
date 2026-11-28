@@ -19,7 +19,10 @@ from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
 from cinephiles_tmdb_film.models.statistics.entities.cast_stat import ActorStatistic, ActressStatistic
+from cinephiles_tmdb_film.models.statistics.metrics.era_stat import EraStatistic
+from cinephiles_tmdb_film.models.statistics.metrics.genre_stat import GenreStatistic
 from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic, CountingStatistic, DecayedStatistic
+from cinephiles_tmdb_film.utils.constants import CURRENT_DATE
 
 from cinephiles_tmdb_film.utils.util import plot_weights
 from cinephiles_tmdb_film.models.data_model import Movie
@@ -73,6 +76,28 @@ class TestLive(unittest.TestCase):
         return f"Total Films: {len(labels)}\n" + "\n".join(rows)
 
     def test_live_stats_graphs(self) -> None:
-        for stat in self.init_stats(ActressStatistic, ActorStatistic):
+
+        from cinephiles_tmdb_film.models.statistics.metrics.era_stat import _EraBucket
+        from collections import defaultdict
+        eras: defaultdict[_EraBucket, list[Movie]] = defaultdict(list)
+        for movie in self.favorites:
+            year: int = int(movie.release_date[:4])
+            for bucket in reversed(list(_EraBucket)):
+                bucket: _EraBucket
+                if year >= bucket.lower_bound:
+                    eras[bucket].append(movie)
+                    break
+        for bucket, movies in eras.items():
+            print(bucket)
+            for movie in movies:
+                print(f"\t{movie.title}")
+
+
+        for stat in self.init_stats(EraStatistic):
             stat: DecayedStatistic[Movie]
+
+
+
+
+
             self.assertTrue(plot_weights(stat._proportions(), stat.title))

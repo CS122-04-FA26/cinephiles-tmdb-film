@@ -13,6 +13,7 @@ from typing import Optional, Iterable
 
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.statistic import DecayedStatistic
+from cinephiles_tmdb_film.utils.util import percentage
 
 
 class GenreStatistic(DecayedStatistic[str]):
@@ -21,15 +22,15 @@ class GenreStatistic(DecayedStatistic[str]):
     # of latter genres, while increasing the weight of frontrunner genres.
     _DEFAULT_MIN_SAMPLES: int = 5
     _DEFAULT_TITLE: str = "Preferred Genre"
-    _NORMALIZE_PER_KEY = True
+    _DEFAULT_DECAY_FACTOR = percentage(0.35)
 
     # These values play an important role in GenreStatistic in particular
     # Movies have many, many genres attributed to them. It's nearly effectively
     # impossible to determine which, if any, are the movie's "true" defining genre.
     # Therefore, we have to assume all attached genres are equal. This flattens out
     # the genre bar graph and makes it very difficult to select a set's favorite genre.
-    _DEFAULT_DOMINANCE_THRESHOLD: float = 0.18  # Total sample% share the 1st place key must have for convergence
-    _DEFAULT_SEPARATION_THRESHOLD: float = 0.06  # Total sample% gap 1st & 2nd place keys must have for convergence
+    _DEFAULT_DOMINANCE_THRESHOLD: float = percentage(15)  # Total weight% winning genre must have
+    _DEFAULT_SEPARATION_THRESHOLD: float = percentage(1)  # Total weight% gap between 1st & 2nd place
 
     def __init__(self, title: Optional[str] = None, min_samples: Optional[int] = None,
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None,

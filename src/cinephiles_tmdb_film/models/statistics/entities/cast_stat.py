@@ -14,6 +14,7 @@ from typing import Optional, Iterable, Mapping
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.statistic import DecayedStatistic
 from cinephiles_tmdb_film.utils.constants import JSO
+from cinephiles_tmdb_film.utils.util import percentage
 
 
 class CastStatistic(DecayedStatistic[str]):
@@ -23,8 +24,8 @@ class CastStatistic(DecayedStatistic[str]):
     _PARTITION: str = "-"
 
     _DEFAULT_MIN_SAMPLES: int = 12
-    _DEFAULT_DOMINANCE_THRESHOLD: float = 0.08  # Total sample% share the 1st place key must have for convergence
-    _DEFAULT_SEPARATION_THRESHOLD: float = 0.025  # Total sample% gap 1st & 2nd place keys must have for convergence
+    _DEFAULT_DOMINANCE_THRESHOLD: float = percentage(1.5)  # Total weight% winning cast member must have
+    _DEFAULT_SEPARATION_THRESHOLD: float = percentage(0.1)  # Total weight% gap between 1st & 2nd place
 
     # On TMDB, film casts appear to be sorted by significance to the film.
     # With this in mind, we can use exponential decay to reduce the weights

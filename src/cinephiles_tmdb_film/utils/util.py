@@ -11,7 +11,6 @@ Created: 2026-11-11
 
 from random import Random
 from typing import Any
-from collections import Counter
 
 import matplotlib.pyplot as plt
 
@@ -31,6 +30,13 @@ def swap(lst: list, index_a: int, index_b: int) -> None:
     element: Any = lst[index_a]
     lst[index_a] = lst[index_b]
     lst[index_b] = element
+
+def percentage(value: float) -> float:
+    """
+    :param value: Value in numerical percentage form
+    :return: Value in decimal form
+    """
+    return value / 100
 
 def plot_weights(elements: Mapping[Any, int | float], title: str, top_n: int = 8) -> bool:
     if top_n <= 0 or not elements: return False

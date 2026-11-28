@@ -14,6 +14,7 @@ from typing import Optional, Mapping
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.statistic import CountingStatistic, _K
 from cinephiles_tmdb_film.utils.constants import JSO
+from cinephiles_tmdb_film.utils.util import percentage
 
 
 class DirectorStatistic(CountingStatistic[str]):
@@ -23,8 +24,8 @@ class DirectorStatistic(CountingStatistic[str]):
     _DEFAULT_MIN_FILMS: int = 3
     _DEFAULT_MIN_SAMPLES: int = 8
     _DEFAULT_TITLE: str = "Favorite Director"
-    _DEFAULT_DOMINANCE_THRESHOLD = 0.025
-    _DEFAULT_SEPARATION_THRESHOLD = 0.01
+    _DEFAULT_DOMINANCE_THRESHOLD = percentage(2.5)  # Total weight% winning genre must have
+    _DEFAULT_SEPARATION_THRESHOLD = percentage(1)  # Total weight% gap between 1st & 2nd place
 
 
     def __init__(self, title: Optional[str] = None, min_samples: Optional[int] = None,
