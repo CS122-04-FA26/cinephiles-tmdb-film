@@ -21,6 +21,7 @@ class GenreStatistic(DecayedStatistic[str]):
     # of latter genres, while increasing the weight of frontrunner genres.
     _DEFAULT_MIN_SAMPLES: int = 5
     _DEFAULT_TITLE: str = "Preferred Genre"
+    _NORMALIZE_PER_KEY = True
 
     # These values play an important role in GenreStatistic in particular
     # Movies have many, many genres attributed to them. It's nearly effectively

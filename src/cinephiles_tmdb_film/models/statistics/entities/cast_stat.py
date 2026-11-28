@@ -50,34 +50,35 @@ class CastStatistic(DecayedStatistic[str]):
                          self._DEFAULT_DECAY_FACTOR if decay_factor is None else decay_factor,
                          self._DEFAULT_MAX_ELEMENTS if max_elements is None else max_elements)
 
-    def _filter(self, cast: Iterable[Mapping[str, JSO]]) -> Iterable[Mapping[str, JSO]]:
-        return cast  # CastStatistic accepts all cast members
+    def _filter(self, cast_member: JSO) -> bool:  # False to ignore
+        return True  # cast accepts all cast members
 
-    def _elements(self, movie: Movie) -> Optional[Iterable[str]]:
-        cast: Iterable[Mapping[str, JSO]] = self._filter(movie.credits["cast"])
-        # It's extremely common for cast members to have identical names.
-        # Therefore, we can append their unique ID numbers temporarily.
-        return (f'{c["name"]}{self._PARTITION}{c["id"]}' for c in cast)
+    def _elements(self, movie: Movie) -> Iterable[Optional[str]]:
+        cast: list[JSO] = movie.credits["cast"]
+        for member in cast:
+            if self._filter(member):
+                # It's extremely common for cast members to have identical names.
+                # Therefore, we can append their unique ID numbers temporarily.
+                yield f"{member['name']}{self._PARTITION}{member['id']}"
+            else: yield None  # ignore this cast member while preserving order
 
     def _format_message(self, converged_key: str) -> str:
         prefix, _, suffix = converged_key.rpartition(self._PARTITION)  # separate name & ID
-        if not prefix: prefix = suffix  # should be impossible, but just
+        if not prefix: prefix = suffix  # should be impossible
         return f"Your favorite {self._SUBJECT_NAME} tends to be {prefix}"
 
 
 class ActressStatistic(CastStatistic):
     _DEFAULT_TITLE: str = "Favorite Actress"
     _SUBJECT_NAME: str = "actress"
-    _DEFAULT_MAX_ELEMENTS = 6  # number of women in leading roles is moderately lower
 
-    def _filter(self, cast: Iterable[Mapping[str, JSO]]) -> Iterable[Mapping[str, JSO]]:
-        return (c for c in cast if c[self._GENDER_KEY] == 1)  # TMDB: 1 = female
+    def _filter(self, cast_member: JSO) -> bool:
+        return cast_member.get(self._GENDER_KEY) == 1
 
 
 class ActorStatistic(CastStatistic):
     _DEFAULT_TITLE: str = "Favorite Actor"
     _SUBJECT_NAME: str = "actor"
-    _DEFAULT_MAX_ELEMENTS = 8  # number of men in leading roles is moderately higher
 
-    def _filter(self, cast: Iterable[Mapping[str, JSO]]) -> Iterable[Mapping[str, Any]]:
-        return (c for c in cast if c[self._GENDER_KEY] == 2)  # TMDB: 2 = male
+    def _filter(self, cast_member: JSO) -> bool:
+        return cast_member.get(self._GENDER_KEY) == 2

@@ -32,13 +32,13 @@ def swap(lst: list, index_a: int, index_b: int) -> None:
     lst[index_a] = lst[index_b]
     lst[index_b] = element
 
-def plot_counter(counter: Mapping[Any, int | float], title: str, top_n: int = 8) -> bool:
-    if top_n <= 0 or not counter: return False
+def plot_weights(elements: Mapping[Any, int | float], title: str, top_n: int = 8) -> bool:
+    if top_n <= 0 or not elements: return False
 
-    ordered: list[tuple[Any, int | float]] = sorted(counter.items(), key = lambda kv: kv[1], reverse = True)
-    if ordered[-1][1] < 0: raise ValueError(f"counter elements cannot be negative: {ordered[-1]}")
+    ordered: list[tuple[Any, int | float]] = sorted(elements.items(), key = lambda kv: kv[1], reverse = True)
+    if ordered[-1][1] < 0: raise ValueError(f"weights cannot be negative: {ordered[-1]}")
 
-    total: float = sum(count for _, count in counter.items())
+    total: float = sum(count for _, count in elements.items())
     if total <= 0: return False
     top: list[tuple[Any, int | float]] = ordered[:top_n]
 

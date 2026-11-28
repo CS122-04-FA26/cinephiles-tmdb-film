@@ -20,7 +20,7 @@ from datetime import datetime
 
 CURRENT_DATE: Final[datetime] = datetime.now()
 
-SEED: int = 4123441522  # comment-out this line to use a random seed instead
+SEED: int = 4123211522  # comment-out this line to use a random seed instead
 if "SEED" not in globals():
     SEED: int = randbits(64)  # backup in case seed not defined
 

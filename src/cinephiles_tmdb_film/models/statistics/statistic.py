@@ -143,7 +143,13 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
 
     def _proportions(self) -> Mapping[_K, float]:
         """
-        :return: Translation of keys->score into keys->baseline(score) / sum(scores)
+        For all keys, applies baseline & computes proportioned shares
+
+        First, key's scores are divided by `self._baseline(key)`,
+        then each key is associated with its percentage share of the total sum.
+        Returns an empty mapping if the statistic has no data or the total is 0.
+
+        :return: Mapping from each key to its normalized share of the total baseline-adjusted score
         """
         scores: dict[_K, float] = { k: v / self._baseline(k) for k, v in self._counters.items() }
         total_score: float = sum(scores.values())
@@ -179,6 +185,10 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
 class DecayedStatistic(CountingStatistic[_K]):
     _DEFAULT_DECAY_FACTOR: float = 0.5  # each score drops half in value of the last
 
+    # When True: element's weights becomes the proportional share of the total sum of key's elements weights
+    # When False: element's weights are added as-is, potentially exceeding a total influx of 1.0 score per key
+    _NORMALIZE_PER_KEY = False  # set true to scale down element weights by how many elements there are, proportionally
+
     def __init__(self, title: str, min_samples: int,
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None,
                  decay_factor: Optional[float] = None, max_elements: Optional[int] = None) -> None:
@@ -198,23 +208,46 @@ class DecayedStatistic(CountingStatistic[_K]):
         self._max_elements: Optional[int] = max_elements
 
     @abstractmethod
-    def _elements(self, movie: Movie) -> Optional[Iterable[_K]]:
+    def _elements(self, key: _K) -> Iterable[Optional[_K]]:
         """
-        :param movie: Movie to be processed
-        :return: Keys in order of significance (most to least), None or empty to discard
+        Translates a given key into multiple elements
+
+        This is to be used on each key, expanding one key into many scored elements.
+        The rank of each element is important, and dictates how the weight is scored.
+        Elements which are iterated earlier are weighted more significantly.
+        To disable scoring based on rank, override the method: _rank_score
+        To ignore an element while preserving rank order of the set, include in iteration: None
+        To reject a key and prevent all scoring taking place from it, return: None
+
+        :param movie: Key to be expanded into elements
+        :return: Expanded elements from the key, or None
         """
         pass
 
+    def _rank_score(self, rank: int) -> float:
+        """
+        Dictates the score for each subsequent element of each key
+
+        :param rank: Element's index in the key's elements iterable
+        :return: Adjusted score of an element of a key by its index
+        """
+        return self._decay_factor ** rank
+
     @final
-    def _weights(self, movie: Movie) -> Optional[Mapping[_K, float]]:
-        elements: Optional[Iterable[_K]] = self._elements(movie)
-        if not elements: return None  # discard sample
-        unique: dict[_K, None] = dict.fromkeys(elements)
-        if not unique: return None  # empty sample
-        keys: list[_K] = list(unique if self._max_elements is None else take(unique, self._max_elements))
-        scores: list[float] = [self._decay_factor ** i for i in range(len(keys))]
-        total_score: float = sum(scores)
-        return { k: s / total_score for k, s in zip(keys, scores) }  # proportions
+    def _weights(self, key: _K) -> Optional[Mapping[_K, float]]:  # translates one key into weights of elements
+        elements: Optional[Iterable[_K]] = self._elements(key)
+        if not elements: return None  # discard key
+        if self._max_elements is not None:
+            elements = take(elements, self._max_elements)  # limit number of elements
+        weights: dict[_K, float] = dict()
+        for index, e in enumerate(elements):
+            if e is not None and e not in weights:  # skip None & duplicate elements
+                weights[e] = self._rank_score(index)
+        if not weights: return None  # all elements were None
+        if self._NORMALIZE_PER_KEY:
+            total: float = sum(weights.values())
+            return { k: w / total for k, w in weights.items() }  # proportional shares
+        return weights  # basic scores
 
 
 class BucketEnum(Enum):

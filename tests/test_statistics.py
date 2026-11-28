@@ -2,6 +2,7 @@
 import unittest
 
 from pathlib import Path
+from typing import Optional
 
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
@@ -32,7 +33,7 @@ class TestStatistics(unittest.TestCase):
 
     def _assert_message(self, stat: BaseStatistic, ids: list[int], expected: str) -> None:
         for movie in self._movies(ids): stat += movie
-        message = stat.get_message()
+        message: Optional[str] = stat.get_message()
         self.assertIsNotNone(message)
         self.assertIn(expected, message)
 
@@ -79,8 +80,12 @@ class TestStatistics(unittest.TestCase):
         for movie in movies:
             for stat in (actor_stat, actress_stat):
                 stat.accept(movie)
-        self.assertIn("Leonardo DiCaprio", actor_stat.get_message())
-        self.assertIn("Jennifer Lawrence", actress_stat.get_message())
+        actor_assessment: Optional[str] = actor_stat.get_message()
+        actress_assessment: Optional[str] = actress_stat.get_message()
+        self.assertIsNotNone(actor_assessment)
+        self.assertIsNotNone(actress_assessment)
+        self.assertIn("Leonardo DiCaprio", actor_assessment)
+        self.assertIn("Jennifer Lawrence", actress_assessment)
 
     def test_cast_statistics_2(self) -> None:
         # Ocean's Eleven, Ocean's Twelve, Ocean's Thirteen, The Bourne Identity

@@ -19,9 +19,9 @@ from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
 from cinephiles_tmdb_film.models.statistics.entities.cast_stat import ActorStatistic, ActressStatistic
-from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic, CountingStatistic
+from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic, CountingStatistic, DecayedStatistic
 
-from cinephiles_tmdb_film.utils.util import plot_counter
+from cinephiles_tmdb_film.utils.util import plot_weights
 from cinephiles_tmdb_film.models.data_model import Movie
 
 
@@ -35,8 +35,10 @@ class TestLive(unittest.TestCase):
         self.stats: Mapping[type[BaseStatistic], BaseStatistic] = self.favorites.create_statistics()
         if (breakdown := self.format_movies(list(self.favorites), 3)) is not None:
             print(breakdown)
+        print("TEST START")
 
     def tearDown(self) -> None:
+        print("TEST END")
         self.client.close()
         self.gateway.close()
 
@@ -68,8 +70,9 @@ class TestLive(unittest.TestCase):
             "".join(f"{label:<{width}}" for label in bucket)
             for bucket in buckets.values()
         ]
-        return "\n".join(rows)
+        return f"Total Films: {len(labels)}\n" + "\n".join(rows)
 
     def test_live_stats_graphs(self) -> None:
-        for stat in self.init_stats(ActorStatistic, ActressStatistic):
-            self.assertTrue(plot_counter(stat._counters, stat.title))
+        for stat in self.init_stats(ActressStatistic, ActorStatistic):
+            stat: DecayedStatistic[Movie]
+            self.assertTrue(plot_weights(stat._proportions(), stat.title))
