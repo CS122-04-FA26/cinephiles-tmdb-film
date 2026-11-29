@@ -10,7 +10,7 @@ Created: 2026-11-11
 """
 
 from random import Random
-from typing import Any
+from typing import Any, Optional
 
 import matplotlib.pyplot as plt
 
@@ -24,6 +24,11 @@ def require_percentage(value: float) -> float:
     return value
 
 def swap(lst: list, index_a: int, index_b: int) -> None:
+    """
+    :param lst: List to have elements swapped
+    :param index_a: Index to swap element from
+    :param index_b: Index to swap element to
+    """
     size: int = len(lst)
     if not (0 <= index_a < size): raise IndexError(f"Index out of range: {index_a}")
     if not (0 <= index_b < size): raise IndexError(f"Index out of range: {index_b}")
@@ -37,6 +42,19 @@ def percentage(value: float) -> float:
     :return: Value in decimal form
     """
     return value / 100
+
+def datestr_to_year(datestr: str) -> Optional[int]:
+    """
+    :param datestr: String to be parsed into a year
+    :return: The year from the specified string, or None if not present
+    """
+    # Negative sign will cause chaos if allowed to be parsed as int
+    if not datestr or len(datestr := datestr.strip()) < 4 or datestr.startswith("-"):
+        return None
+    try:
+        return int(datestr[:4])
+    except ValueError:  # string does not contain year as first section
+        return None
 
 def plot_weights(elements: Mapping[Any, int | float], title: str, top_n: int = 8) -> bool:
     if top_n <= 0 or not elements: return False

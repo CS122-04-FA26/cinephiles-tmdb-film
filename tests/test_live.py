@@ -92,12 +92,6 @@ class TestLive(unittest.TestCase):
             for movie in movies:
                 print(f"\t{movie.title}")
 
-
         for stat in self.init_stats(EraStatistic):
             stat: DecayedStatistic[Movie]
-
-
-
-
-
             self.assertTrue(plot_weights(stat._proportions(), stat.title))

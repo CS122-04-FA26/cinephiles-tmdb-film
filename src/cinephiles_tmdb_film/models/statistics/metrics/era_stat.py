@@ -14,13 +14,12 @@ from __future__ import annotations
 import math
 
 from functools import cache, cached_property
-from typing import Optional
-from datetime import datetime
+from typing import Optional, Mapping
 
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.statistic import BucketEnum, BucketedStatistic
 from cinephiles_tmdb_film.utils.constants import CURRENT_DATE
-from cinephiles_tmdb_film.utils.util import percentage
+from cinephiles_tmdb_film.utils.util import percentage, datestr_to_year
 
 
 class _EraBucket(BucketEnum):
@@ -49,7 +48,7 @@ class EraStatistic(BucketedStatistic[_EraBucket]):
     _DEFAULT_TITLE: str = "Preferred Cinematic Era"
 
     _DEFAULT_DOMINANCE_THRESHOLD: float = percentage(25)  # Total weight% winning film-era must have
-    _DEFAULT_SEPARATION_THRESHOLD: float = percentage(6)  # Total weight% gap between 1st & 2nd place
+    _DEFAULT_SEPARATION_THRESHOLD: float = percentage(5)  # Total weight% gap between 1st & 2nd place
 
     def __init__(self, title: Optional[str] = None, min_samples: Optional[int] = None,
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None) -> None:
@@ -63,11 +62,8 @@ class EraStatistic(BucketedStatistic[_EraBucket]):
                          self._DEFAULT_MIN_SAMPLES if min_samples is None else min_samples,
                          _EraBucket, dominance_thresh, separation_thresh)
 
-    def _value(self, movie: Movie) -> Optional[float]:
-        try:
-            year: int = datetime.strptime(movie.release_date, "%Y-%m-%d").year
-            return year if year >= _EraBucket.SILENT.lower_bound else None  # invalid year
-        except ValueError: return None  # invalid date format
+    def _value(self, movie: Movie) -> Optional[float]:  # not used in this case, since we're overriding weights
+        return datestr_to_year(movie.release_date)
 
     def _format_message(self, converged_key: _EraBucket) -> str:
         return f"You tend to prefer {converged_key.display_name}-era films"
@@ -79,19 +75,29 @@ class EraStatistic(BucketedStatistic[_EraBucket]):
     # the majority of films modern people see are from our own respective eras. Therefore,
     # in order to be fair, we must tax each bucket by how distant their year is from today.
 
-    _STEEPNESS: float = 15.0  # steepness - how steep the graph's flex is
+    _STEEPNESS: float = 25.0  # steepness - how steep the graph's flex is
     _GRAPH_PADDING: float = percentage(5)  # minimum floor & ceiling% weight tax
-    _INFLECTION: float = percentage(50)  # inflection - centerpoint where graph flexes
+    _INFLECTION: float = percentage(65)  # inflection - centerpoint where graph flexes
 
-    def _baseline(self, key: _EraBucket) -> float:
-        return self._calculate_baseline_distribution(key)
+    def _weights(self, movie: Movie) -> Optional[Mapping[_EraBucket, float]]:
+        year: Optional[int] = datestr_to_year(movie.release_date)
+        if year is None: return None
+        bucket: Optional[_EraBucket] = self._classify(year)  # find the appropriate bucket
+        if bucket is None: return None
+        return { bucket: 1 / self._calculate_inverse_scalar(year) }
 
     @classmethod
     @cache
-    def _calculate_baseline_distribution(cls, bucket: _EraBucket) -> float:
+    def _calculate_inverse_scalar(cls, year: int) -> float:
         """
+        Calculates a weighting factor based on the release year of a movie.
+
+        Movies from the current year will yield almost no weight.
+        Movies from the early 20th century will yield considerable weight.
+        The weight's reciprocal is to be multiplied with the base score.
+
         Mathematical Expression:
-                    1 - 2p
+                   1 - 2p
         p + -------------------------
                      -k ( x - v)
                 1 + e^
@@ -101,6 +107,6 @@ class EraStatistic(BucketedStatistic[_EraBucket]):
         domain_a: float = _EraBucket.SILENT.lower_bound
         domain_b: float = CURRENT_DATE.year
         # Normalize the year to [0.0, 1.0] to make it easier to use
-        normalized_year: float = (bucket.center - domain_a) / (domain_b - domain_a)
+        normalized_year: float = (year - domain_a) / (domain_b - domain_a)
         return cls._GRAPH_PADDING + ((1 - 2 * cls._GRAPH_PADDING)
-                                     / (1 + math.e ** (-cls._STEEPNESS * (normalized_year - cls._INFLECTION))))
+                                     / (1 + math.exp(-cls._STEEPNESS * (normalized_year - cls._INFLECTION))))
