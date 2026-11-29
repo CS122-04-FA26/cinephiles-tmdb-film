@@ -14,14 +14,13 @@ from PySide6.QtWidgets import QApplication
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.ui.frames.main_window import MainWindow
 from cinephiles_tmdb_film.feed.thread import FeedWorker
-from cinephiles_tmdb_film.utils.constants import Project
 from cinephiles_tmdb_film.ui.resources.styles.style_loader import StyleLoader
 
 
 class CinephilesApp:
-    _STYLESHEET_RESOURCE: str = f"cinephiles_tmdb_film.ui.resources.styles"
+    _STYLESHEET_RESOURCE: str = "cinephiles_tmdb_film.ui.resources.styles"  # location of stylesheets
 
-    _DEBUG_STYLING: bool = False
+    _DEBUG_STYLING: bool = False  # shows borders on every element
 
     @classmethod
     def run(cls, api: TMDBClient, *args) -> int:

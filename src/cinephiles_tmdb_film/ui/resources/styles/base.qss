@@ -1,0 +1,23 @@
+
+* {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    color: #ECE8DE;
+}
+
+QPushButton {
+    outline: none;  /* disable focus rectangle */
+}
+
+QToolTip {
+    background-color: #20242C;
+    color: #ECE8DE;
+    border: 1px solid #E3A93B;
+    padding: 4px 8px;
+}
+
+QFrame#Window {  /* MainWindow is translucent, so this controls inner frame color */
+    background-color: #101216;
+    border: 1px solid #262A32;
+    border-radius: 16px;
+}

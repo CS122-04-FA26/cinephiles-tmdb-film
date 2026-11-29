@@ -44,7 +44,6 @@ class MainWindow(QWidget):
         self.__select: FilmSelectFrame = FilmSelectFrame()
         self.__taste_profile: TasteProfilePanel = self._make_taste_profile()
         self.__body: QHBoxLayout = self._build_layout()
-        self._apply_temp_styles()
         self._connect_signals()
 
     def _build_layout(self) -> QHBoxLayout:  # body consists of the primary elements of the GUI
@@ -58,15 +57,6 @@ class MainWindow(QWidget):
         outer: QVBoxLayout = box_layout(QVBoxLayout, self.__root, margins = square_margins(0))
         self.setLayout(outer)
         return body
-
-    def _apply_temp_styles(self) -> None:  # remove this once we start using Q style sheets (QSS)
-        self.__root.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.__root.setStyleSheet("""
-            QFrame#Window {
-                background-color: white;
-                border-radius: 15px;
-            }
-        """)
 
     def _init_window(self) -> None:
         self.setWindowTitle(Project.NAME)
