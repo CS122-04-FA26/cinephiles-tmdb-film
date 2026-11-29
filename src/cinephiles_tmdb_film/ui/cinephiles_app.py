@@ -9,6 +9,10 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-19
 """
 
+from importlib.resources import files
+from importlib.resources.abc import Traversable
+
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
@@ -18,7 +22,9 @@ from cinephiles_tmdb_film.ui.resources.styles.style_loader import StyleLoader
 
 
 class CinephilesApp:
-    _STYLESHEET_RESOURCE: str = "cinephiles_tmdb_film.ui.resources.styles"  # location of stylesheets
+    _STYLESHEETS_RESOURCE: str = "cinephiles_tmdb_film.ui.resources.styles"  # importlib path
+    _IMAGES_RESOURCE: str = "cinephiles_tmdb_film.ui.resources.images"  # importlib path
+    _ICON_FILENAME: str = "icon-512.png"
 
     _DEBUG_STYLING: bool = False  # shows borders on every element
 
@@ -32,6 +38,7 @@ class CinephilesApp:
         :return: GUI exit status code
         """
         app: QApplication = QApplication(list(args))
+        cls.apply_icon(app)
         if cls._DEBUG_STYLING:
             cls.apply_debug_stylesheet(app)
         else: cls.apply_stylesheets(app)
@@ -43,8 +50,13 @@ class CinephilesApp:
         return app.exec()
 
     @classmethod
+    def apply_icon(cls, app: QApplication) -> None:
+        icon_path: Traversable = files(cls._IMAGES_RESOURCE).joinpath(cls._ICON_FILENAME)
+        app.setWindowIcon(QIcon(str(icon_path)))
+
+    @classmethod
     def apply_stylesheets(cls, app: QApplication) -> None:
-        styling: StyleLoader = StyleLoader(cls._STYLESHEET_RESOURCE)
+        styling: StyleLoader = StyleLoader(cls._STYLESHEETS_RESOURCE)
         app.setStyleSheet(styling.bundle_styles())
 
     @staticmethod
