@@ -22,7 +22,6 @@ class GenreStatistic(DecayedStatistic[str]):
     # of latter genres, while increasing the weight of frontrunner genres.
     _DEFAULT_MIN_SAMPLES: int = 5
     _DEFAULT_TITLE: str = "Preferred Genre"
-    _DEFAULT_DECAY_FACTOR = percentage(0.35)
 
     # These values play an important role in GenreStatistic in particular
     # Movies have many, many genres attributed to them. It's nearly effectively
@@ -31,6 +30,7 @@ class GenreStatistic(DecayedStatistic[str]):
     # the genre bar graph and makes it very difficult to select a set's favorite genre.
     _DEFAULT_DOMINANCE_THRESHOLD: float = percentage(15)  # Total weight% winning genre must have
     _DEFAULT_SEPARATION_THRESHOLD: float = percentage(1)  # Total weight% gap between 1st & 2nd place
+    _DEFAULT_DECAY_FACTOR = percentage(0.35)
 
     def __init__(self, title: Optional[str] = None, min_samples: Optional[int] = None,
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None,
@@ -47,7 +47,7 @@ class GenreStatistic(DecayedStatistic[str]):
                          self._DEFAULT_MIN_SAMPLES if min_samples is None else min_samples,
                          self._DEFAULT_DOMINANCE_THRESHOLD if dominance_thresh is None else dominance_thresh,
                          self._DEFAULT_SEPARATION_THRESHOLD if separation_thresh is None else separation_thresh,
-                         decay_factor, max_elements)
+                         self._DEFAULT_DECAY_FACTOR if decay_factor is None else decay_factor, max_elements)
 
     def _elements(self, movie: Movie) -> Optional[Iterable[str]]:
         return (g["name"] for g in movie.genres)

@@ -18,11 +18,8 @@ from typing import Mapping, Sequence, Optional
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
-from cinephiles_tmdb_film.models.statistics.entities.cast_stat import ActorStatistic, ActressStatistic
-from cinephiles_tmdb_film.models.statistics.metrics.era_stat import EraStatistic
-from cinephiles_tmdb_film.models.statistics.metrics.genre_stat import GenreStatistic
-from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic, CountingStatistic, DecayedStatistic
-from cinephiles_tmdb_film.utils.constants import CURRENT_DATE
+from cinephiles_tmdb_film.models.statistics.metrics.runtime_stat import RuntimeStatistic
+from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic, DecayedStatistic
 
 from cinephiles_tmdb_film.utils.util import plot_weights
 from cinephiles_tmdb_film.models.data_model import Movie
@@ -76,22 +73,19 @@ class TestLive(unittest.TestCase):
         return f"Total Films: {len(labels)}\n" + "\n".join(rows)
 
     def test_live_stats_graphs(self) -> None:
-
-        from cinephiles_tmdb_film.models.statistics.metrics.era_stat import _EraBucket
+        from cinephiles_tmdb_film.models.statistics.metrics.runtime_stat import _RuntimeBucket
         from collections import defaultdict
-        eras: defaultdict[_EraBucket, list[Movie]] = defaultdict(list)
+        runtimes: defaultdict[_RuntimeBucket, list[Movie]] = defaultdict(list)
         for movie in self.favorites:
-            year: int = int(movie.release_date[:4])
-            for bucket in reversed(list(_EraBucket)):
-                bucket: _EraBucket
-                if year >= bucket.lower_bound:
-                    eras[bucket].append(movie)
+            for bucket in reversed(list(_RuntimeBucket)):
+                bucket: _RuntimeBucket
+                if movie.runtime >= bucket.lower_bound:
+                    runtimes[bucket].append(movie)
                     break
-        for bucket, movies in eras.items():
+        for bucket, movies in runtimes.items():
             print(bucket)
             for movie in movies:
                 print(f"\t{movie.title}")
-
-        for stat in self.init_stats(EraStatistic):
-            stat: DecayedStatistic[Movie]
+        for stat in self.init_stats(RuntimeStatistic):
+            stat: RuntimeStatistic
             self.assertTrue(plot_weights(stat._proportions(), stat.title))

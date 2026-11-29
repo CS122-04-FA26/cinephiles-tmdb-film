@@ -21,11 +21,12 @@ class DirectorStatistic(CountingStatistic[str]):
     # Directors are high cardinality. There are so many directors making so few films each.
     # This results in a massive spread of low values across the entire directing pool.
     # Finding convergence on sparse scores makes it challenging to pick a supreme one.
-    _DEFAULT_MIN_FILMS: int = 3
-    _DEFAULT_MIN_SAMPLES: int = 8
     _DEFAULT_TITLE: str = "Favorite Director"
+    _DEFAULT_MIN_SAMPLES: int = 8
     _DEFAULT_DOMINANCE_THRESHOLD = percentage(2.5)  # Total weight% winning genre must have
     _DEFAULT_SEPARATION_THRESHOLD = percentage(1)  # Total weight% gap between 1st & 2nd place
+
+    _DEFAULT_MIN_FILMS: int = 3
 
 
     def __init__(self, title: Optional[str] = None, min_samples: Optional[int] = None,

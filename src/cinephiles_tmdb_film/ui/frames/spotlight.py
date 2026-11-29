@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.ui.frames.poster import PosterLabel
 from cinephiles_tmdb_film.ui.ui_helpers import *
+from cinephiles_tmdb_film.utils.util import datestr_to_year
 
 _Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
@@ -72,10 +73,9 @@ class SpotlightPanel(QFrame):
 
     @staticmethod
     def _title_text(movie: Movie) -> str:
-        if not movie.release_date: return movie.title
-        year: str = movie.release_date[:4]  # more robust year-mapper
-        if year.isdigit(): return f"{movie.title} ({year})"
-        return movie.title
+        year: Optional[int] = datestr_to_year(movie.release_date)
+        if not year: return movie.title
+        return f"{movie.title} ({year})"
 
     @staticmethod
     def _rating_text(movie: Movie) -> str:  # we have a filter on vote count, so this is guaranteed safe

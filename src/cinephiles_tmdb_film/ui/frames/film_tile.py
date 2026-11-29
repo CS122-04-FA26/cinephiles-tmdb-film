@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.ui.frames.poster import PosterLabel
 from cinephiles_tmdb_film.ui.ui_helpers import *
+from cinephiles_tmdb_film.utils.util import datestr_to_year
 
 _Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
@@ -104,9 +105,7 @@ class MovieTile(QFrame):
 
     @staticmethod
     def _format_movie_year(movie: Movie) -> str:
-        if not movie.release_date: return str()
-        year: str = movie.release_date[:4]  # more robust year-mapper
-        return year if year.isdigit() else str()
+        return str(datestr_to_year(movie.release_date) or "")
 
     def _clicked_content(self, position: QPoint) -> bool:  # check user actually clicked on an element
         for element in (self.__poster, self.__caption, self.__release):

@@ -12,7 +12,8 @@ Created: 2026-11-06
 from typing import Optional
 
 from cinephiles_tmdb_film.models.data_model import Movie
-from cinephiles_tmdb_film.models.statistics.statistic import BucketedStatistic, BucketEnum, _K
+from cinephiles_tmdb_film.models.statistics.statistic import BucketedStatistic, BucketEnum
+from cinephiles_tmdb_film.utils.util import percentage
 
 
 class _RatingBucket(BucketEnum):
@@ -23,8 +24,11 @@ class _RatingBucket(BucketEnum):
 
 
 class RatingStatistic(BucketedStatistic[_RatingBucket]):
-    _DEFAULT_MIN_SAMPLES: int = 6
     _DEFAULT_TITLE: str = "Critical Reception Alignment"
+    _DEFAULT_MIN_SAMPLES: int = 6
+    _DEFAULT_DOMINANCE_THRESHOLD: float = percentage(25)  # Total weight% winning genre must have
+    _DEFAULT_SEPARATION_THRESHOLD: float = percentage(5)  # Total weight% gap between 1st & 2nd place
+
     _MIN_SCORE_COUNT: int = 250  # number of users required to rate the film in order for sample to count
 
     def __init__(self, title: Optional[str] = None, min_samples: Optional[int] = None,
@@ -36,8 +40,9 @@ class RatingStatistic(BucketedStatistic[_RatingBucket]):
         :param separation_thresh: (Optional) Total sample% gap 1st & 2nd place keys must have for convergence
         """
         super().__init__(self._DEFAULT_TITLE if title is None else title,
-                         self._DEFAULT_MIN_SAMPLES if min_samples is None else min_samples,
-                         _RatingBucket, dominance_thresh, separation_thresh)
+                         self._DEFAULT_MIN_SAMPLES if min_samples is None else min_samples, _RatingBucket,
+                         self._DEFAULT_DOMINANCE_THRESHOLD if dominance_thresh is None else dominance_thresh,
+                         self._DEFAULT_SEPARATION_THRESHOLD if separation_thresh is None else separation_thresh)
 
     def _value(self, movie: Movie) -> Optional[float]:
         # Don't accept runtimes which don't meet a 'movie' standard

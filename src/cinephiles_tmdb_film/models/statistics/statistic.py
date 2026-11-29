@@ -19,7 +19,7 @@ from collections import Counter
 from itertools import islice as take
 
 from cinephiles_tmdb_film.models.data_model import Movie
-from cinephiles_tmdb_film.utils.util import require_percentage
+from cinephiles_tmdb_film.utils.util import require_percentage, percentage
 
 
 class BaseStatistic(ABC):
@@ -82,8 +82,8 @@ _K = TypeVar("_K")  # some key to be counted
 
 
 class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same class over and over, so subclass was made
-    _DEFAULT_DOMINANCE_THRESHOLD: float = 0.3
-    _DEFAULT_SEPARATION_THRESHOLD: float = 0.15
+    _DEFAULT_DOMINANCE_THRESHOLD: float = percentage(30)
+    _DEFAULT_SEPARATION_THRESHOLD: float = percentage(15)
 
     def __init__(self, title: str, min_samples: int,
                  dominance_thresh: Optional[float] = None, separation_thresh: Optional[float] = None) -> None:
@@ -183,7 +183,7 @@ class CountingStatistic(BaseStatistic, Generic[_K]):  # had to rewrite same clas
 
 
 class DecayedStatistic(CountingStatistic[_K]):
-    _DEFAULT_DECAY_FACTOR: float = 0.5  # each score drops half in value of the last
+    _DEFAULT_DECAY_FACTOR: float = percentage(50)  # each score drops half in value of the last
 
     # When True: element's weights becomes the proportional share of the total sum of key's elements weights
     # When False: element's weights are added as-is, potentially exceeding a total influx of 1.0 score per key
