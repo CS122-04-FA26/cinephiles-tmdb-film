@@ -1,0 +1,85 @@
+
+QFrame#Select {
+    background-color: #171A20;
+    border: 1px solid #252932;
+    border-radius: 12px;
+}
+
+QLabel#Select-Title {
+    color: #F3EFE6;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Skip Button */
+
+QPushButton#Select-Skip {
+    background-color: #181B22;
+    color: #ECE8DE;
+    border: 1px solid #8A8E99;
+    border-radius: 8px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QPushButton#Select-Skip:hover {
+    background-color: #242934;
+    border-color: #F5F3EE;
+    color: #F5F3EE;
+}
+
+QPushButton#Select-Skip:pressed {
+    background-color: #3A3220;
+}
+
+QPushButton#Select-Skip:disabled { /* Must be defined after hover, else hover overrides when disabled */
+    background-color: #181B21;
+    border-color: #2B2E36;
+    color: #5E6066;
+}
+
+/* Movie Tiles */
+
+QFrame#Select-Tile {
+    background-color: #20242C;
+    border: 1px solid #30343E;
+    border-radius: 10px;
+    padding: 4px 0px 4px 0px;
+}
+
+QFrame#Select-Tile:hover {
+    background-color: #262B36;
+    border-color: #ECE8DE;
+}
+
+QFrame#Select-Tile:disabled {
+    background-color: #171A20;
+    border-color: #23262D;
+}
+
+QLabel#Select-Tile-Poster {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+QLabel#Select-Tile-Caption {
+    background-color: transparent;
+    color: #ECE8DE;
+    font-size: 13px;
+}
+
+QLabel#Select-Tile-Release {
+    background-color: transparent;
+    color: #A9A59A;
+    font-size: 12px;
+}
+
+QLabel#Select-Tile-Caption:disabled {
+    color: #7C7D84;
+}
+
+QLabel#Select-Tile-Release:disabled {
+    color: #5C5E66;
+}

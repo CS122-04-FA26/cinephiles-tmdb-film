@@ -5,8 +5,8 @@ QFrame#Banner {
 }
 
 QLabel#Banner-Title {
-    color: #E3A93B;
-    font-size: 15px;
+    color: #F3EFE6;
+    font-size: 20px;
     font-weight: 600;
 }
 
