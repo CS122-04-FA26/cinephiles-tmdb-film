@@ -12,7 +12,7 @@ QPushButton {
 QToolTip {
     background-color: #20242C;
     color: #ECE8DE;
-    border: 1px solid #E3A93B;
+    border: 1px solid #D4D0C5;
     padding: 4px 8px;
 }
 

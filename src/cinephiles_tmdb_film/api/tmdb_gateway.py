@@ -18,7 +18,7 @@ from pathlib import Path
 
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.database.request_cache import RequestCache
-from cinephiles_tmdb_film.utils.constants import Project, JSO
+from cinephiles_tmdb_film.utils.constants import Project, JSO, MINIMUM_VOTE_FLOOR
 
 
 class TMDBGateway:
@@ -85,7 +85,7 @@ class TMDBGateway:
         :return: JSON instance payload
         """
         base_params: JSO = {
-            "vote_count.gte": 60,  # minimum vote floor, useful to discard trash
+            "vote_count.gte": MINIMUM_VOTE_FLOOR,  # minimum vote floor, useful to discard trash
             "include_adult": False,
             "append_to_response": "credits,keywords"  # TMDB offers credits & keywords on this endpoint if we ask
         }

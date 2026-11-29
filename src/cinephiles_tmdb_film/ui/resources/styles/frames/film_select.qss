@@ -45,7 +45,7 @@ QFrame#Select-Tile {
     background-color: #20242C;
     border: 1px solid #30343E;
     border-radius: 10px;
-    padding: 4px 0px 4px 0px;
+    padding: 4px 1px 4px 1px;
 }
 
 QFrame#Select-Tile:hover {

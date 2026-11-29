@@ -1,0 +1,41 @@
+
+QFrame#TasteProfile {
+    background-color: #171A20;
+    border: 1px solid #252932;
+    border-radius: 12px;
+}
+
+QLabel#TasteProfile-Header {
+    color: #F3EFE6;
+    font-size: 18px;
+    font-weight: 600;
+    font-style: italic;
+}
+
+QLabel#TasteProfile-Empty {
+    color: #8B8880;
+    font-size: 13px;
+}
+
+/* ---- Statistic Rows ---- */
+
+QFrame#Taste-Profile-Row {
+    background-color: #1F232B;
+    border: 1px solid #8A8E99;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+QLabel#TasteProfile-Row-Title {
+    background-color: transparent;
+    color: #F5F3EE;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+QLabel#TasteProfile-Row-Entry {
+    background-color: transparent;
+    color: #ECE8DE;
+    font-size: 12px;
+}
