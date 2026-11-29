@@ -9,7 +9,7 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-22
 """
 
-from typing import Optional
+from typing import Optional, Callable
 
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QImage
@@ -30,6 +30,7 @@ class SpotlightPanel(QFrame):
     _SPOTLIGHT_RATING_HANDLE: str = "Spotlight-Rating"
     _SPOTLIGHT_GENRES_HANDLE: str = "Spotlight-Genres"
     _SPOTLIGHT_OVERVIEW_HANDLE: str = "Spotlight-Overview"
+    _SPOTLIGHT_EMPTY_HANDLE: str = "empty"
 
     def __init__(self, parent: Optional[QFrame] = None) -> None:
         super().__init__(parent)
@@ -57,10 +58,11 @@ class SpotlightPanel(QFrame):
         :param image: Image to be put on the spotlight frame
         """
         self.__poster.set_image(image)
-        self.__title.setText(self._title_text(movie))
-        self.__rating.setText(self._rating_text(movie))
-        self.__genres.setText(self._genres_text(movie))
-        self.__overview.setText(self._overview_text(movie))
+        labels: tuple[QLabel, ...] = (self.__title, self.__rating, self.__genres, self.__overview)
+        methods: tuple[Callable[[Movie], str], ...] = \
+            (self._title_text, self._rating_text, self._genres_text, self._overview_text)
+        for label, method in zip(labels, methods):
+            self._set_text(label, method(movie))
 
     @Slot()
     def clear(self) -> None:
@@ -69,7 +71,7 @@ class SpotlightPanel(QFrame):
         """
         self.__poster.set_image(None)  # remove the current image
         for label in (self.__title, self.__rating, self.__genres, self.__overview):
-            label.clear()
+            self._set_text(label, "")
 
     @staticmethod
     def _title_text(movie: Movie) -> str:
@@ -89,9 +91,17 @@ class SpotlightPanel(QFrame):
     def _overview_text(cls, movie: Movie) -> str:  # we might need a max char length, unsure
         return movie.overview.strip() if movie.overview else str()
 
-    @staticmethod
-    def _make_label(handle: str, wrap: bool = False, h_align: _Alignment = _Alignment.AlignLeft) -> QLabel:
+    @classmethod
+    def _make_label(cls, handle: str, wrap: bool = False, h_align: _Alignment = _Alignment.AlignLeft) -> QLabel:
         label: QLabel = widget(QLabel, handle)
+        label.setProperty(cls._SPOTLIGHT_EMPTY_HANDLE, True)
         label.setWordWrap(wrap)
         label.setAlignment(h_align | _Alignment.AlignTop)
         return label
+
+    @classmethod
+    def _set_text(cls, label: QLabel, text: str) -> None:
+        label.setText(text)
+        label.setProperty(cls._SPOTLIGHT_EMPTY_HANDLE, not text)  # allow QSS to see when text is empty
+        label.style().unpolish(label)  # force QSS stylesheets to refresh on GUI
+        label.style().polish(label)

@@ -1,0 +1,53 @@
+
+QFrame#Spotlight {
+    background-color: #171A20;
+    border: 1px solid #252932;
+    border-radius: 12px;
+}
+
+QLabel#Spotlight-Poster { /* already default? */
+    background-color: transparent;
+    border: none;
+}
+
+QLabel#Spotlight-Title {
+    color: #F3EFE6;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QLabel#Spotlight-Rating {
+    background-color: #1A1E26;
+    border: 2px solid #F5F3EE;
+    border-radius: 6px;
+    padding: 5px 10px;
+    color: #F5F3EE;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+QLabel#Spotlight-Genres {
+    background-color: #15181F;
+    border: 2px solid #8A8E99;
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: #ECE8DE;
+    font-size: 12px;
+}
+
+QLabel#Spotlight-Overview {
+    background-color: #13151A;
+    border: 1px solid #252932;
+    border-radius: 8px;
+    padding: 10px;
+    color: #D4D0C5;
+    font-size: 12px;
+}
+
+/* Styles need to go transparent when spotlight is not actively displaying content */
+QLabel#Spotlight-Rating[empty="true"],
+QLabel#Spotlight-Genres[empty="true"],
+QLabel#Spotlight-Overview[empty="true"] {
+    background-color: transparent;
+    border-color: transparent;
+}

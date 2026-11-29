@@ -1,0 +1,54 @@
+
+QFrame#Banner {
+    background-color: transparent;
+    border: none;
+}
+
+QLabel#Banner-Title {
+    color: #E3A93B;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+QLabel#Banner-Count {
+    color: #CFCBC0;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Controls */
+
+QPushButton#Banner-Minimize,
+QPushButton#Banner-Close {
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: #9C998F;
+    font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+    font-size: 14px;
+}
+
+QPushButton#Banner-Minimize { /* Put minimize dash in-line with close button */
+    font-size: 24px;
+    padding-bottom: 9px;
+    padding-top: 1px;
+}
+
+QPushButton#Banner-Minimize:hover {
+    background-color: #2A2D35;
+    color: #ECE8DE;
+}
+
+QPushButton#Banner-Minimize:pressed {
+    background-color: #353943;
+}
+
+QPushButton#Banner-Close:hover {
+    background-color: #3A2220;
+    color: #FF8A7E;
+}
+
+QPushButton#Banner-Close:pressed {
+    background-color: #4A2A27;
+}
