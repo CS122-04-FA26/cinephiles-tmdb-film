@@ -14,9 +14,15 @@ from PySide6.QtWidgets import QApplication
 from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.ui.frames.main_window import MainWindow
 from cinephiles_tmdb_film.feed.thread import FeedWorker
+from cinephiles_tmdb_film.utils.constants import Project
+from cinephiles_tmdb_film.ui.resources.styles.style_loader import StyleLoader
 
 
 class CinephilesApp:
+    _STYLESHEET_RESOURCE: str = f"cinephiles_tmdb_film.ui.resources.styles"
+
+    _DEBUG_STYLING: bool = False
+
     @classmethod
     def run(cls, api: TMDBClient, *args) -> int:
         """
@@ -27,14 +33,25 @@ class CinephilesApp:
         :return: GUI exit status code
         """
         app: QApplication = QApplication(list(args))
-        app.setStyleSheet(app.styleSheet() + """
-            * {
-                border: 1px solid red;
-            }
-        """)  # for debug purposes, draws layout boundaries
+        if cls._DEBUG_STYLING:
+            cls.apply_debug_stylesheet(app)
+        else: cls.apply_stylesheets(app)
 
         worker: FeedWorker = FeedWorker(api)
         window: MainWindow = MainWindow(worker)
         window.show()
         window.start()  # begins the worker thread
         return app.exec()
+
+    @classmethod
+    def apply_stylesheets(cls, app: QApplication) -> None:
+        styling: StyleLoader = StyleLoader(cls._STYLESHEET_RESOURCE)
+        app.setStyleSheet(styling.bundle_styles())
+
+    @staticmethod
+    def apply_debug_stylesheet(app: QApplication) -> None:
+        app.setStyleSheet(app.styleSheet() + """
+            * {
+                border: 1px solid red;
+            }
+        """)  # for debug purposes, draws layout boundaries

@@ -44,7 +44,7 @@ class Project:
 
     @classmethod
     @cache
-    def resource_root(cls) -> Path:
+    def resource_root(cls) -> Path:  # TODO: This may be a problem when bundled into a frozen exe, etc
         """
         :return: Pathlib instance in which source directory root lives in
         """
