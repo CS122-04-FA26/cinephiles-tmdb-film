@@ -1,0 +1,98 @@
+
+QDialog#Favorites {
+    background-color: transparent;  /* Transparent so rounded corners look proper */
+}
+
+QFrame#Favorites-Panel {
+    background-color: rgba(16, 18, 22, 228);
+    border: 5px solid #3A3F4B;
+    border-radius: 6px;
+}
+
+QLabel#Favorites-Title {
+    background-color: rgba(16, 18, 22, 160);
+    color: #F5F3EE;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 6px 8px 2px 8px;
+    border-radius: 4px;
+}
+
+QLabel#Favorites-Hint {
+    background-color: rgba(16, 18, 22, 160);
+    color: #C5C0B4;
+    font-size: 12px;
+    padding: 0px 8px 4px 8px;
+    border-radius: 4px;
+}
+
+/* Favorites List */
+
+QListWidget#Favorites-List {
+    background-color: transparent;
+    padding: 4px;
+    border: none;
+    outline: 0;
+}
+
+QListWidget#Favorites-List::item {
+    color: #ECE8DE;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 10px;
+    margin: 1px 4px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+}
+
+QListWidget#Favorites-List::item:hover {
+    background-color: #242934;
+    border-color: #8A8E99;
+}
+
+QListWidget#Favorites-List::item:selected {
+    background-color: #2A2E38;
+    border-color: #F5F3EE;
+    color: #F5F3EE;
+}
+
+QListWidget#Favorites-List::item:selected:hover {
+    background-color: #323745;
+    border-color: #F5F3EE;
+}
+
+/* Scrollbar */
+
+QListWidget#Favorites-List QScrollBar:vertical {
+    background-color: rgba(16, 18, 22, 160);
+    width: 12px;
+    margin: 2px;
+    border: none;
+    border-radius: 6px;
+}
+
+QListWidget#Favorites-List QScrollBar::handle:vertical {
+    background-color: #2A2E38;
+    border: 1px solid #ECE8DE;
+    border-radius: 5px;
+    min-height: 24px;
+}
+
+QListWidget#Favorites-List QScrollBar::handle:vertical:hover,
+QListWidget#Favorites-List QScrollBar::handle:vertical:pressed {
+    background-color: #363C4A;
+    border-color: #F5F3EE;
+}
+
+QListWidget#Favorites-List QScrollBar::add-line:vertical,
+QListWidget#Favorites-List QScrollBar::sub-line:vertical {
+    height: 0px;
+    width: 0px;
+    background: none;
+    border: none;
+}
+
+QListWidget#Favorites-List QScrollBar::add-page:vertical,
+QListWidget#Favorites-List QScrollBar::sub-page:vertical {
+    background: none;
+}

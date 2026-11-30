@@ -28,8 +28,9 @@ from cinephiles_tmdb_film.ui.ui_helpers import *
 
 
 class MainWindow(QWidget):
-    _FRAME_WINDOW_HANDLE: str = "Window"
     _FRAME_WING_WIDTH: int = 300
+
+    _FRAME_WINDOW_HANDLE: str = "Window"
 
     def __init__(self, worker: FeedWorker, parent: Optional[QWidget] = None) -> None:
         """
@@ -62,8 +63,8 @@ class MainWindow(QWidget):
 
     def _init_window(self) -> None:
         self.setWindowTitle(Project.NAME)
-        self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.WindowMinimizeButtonHint
-                            | Qt.WindowType.FramelessWindowHint)  # remove window dressing / controls
+        # Set as primary window and remove all default operating system window dressing / buttons
+        self.setWindowFlags(Window.Window | Window.WindowMinimizeButtonHint | Window.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)  # only way to make rounded corners visible
         self.setFixedSize(WINDOW_WIDTH, WINDOW_HEIGHT)
 
@@ -114,7 +115,7 @@ class MainWindow(QWidget):
         if not self.__favorites: return  # no favorites to display
         dialog: FavoritesDialog = FavoritesDialog(self.__favorites, self)
         dialog.movie_toggled.connect(self.__worker.toggle_favorite)
-        dialog.show()
+        dialog.show()  # don't block the main gui frame
 
     @Slot(str)
     def _on_error(self, message: str) -> None: print(message)  # back-end suffered an error

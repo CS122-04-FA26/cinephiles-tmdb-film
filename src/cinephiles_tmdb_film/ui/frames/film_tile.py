@@ -24,6 +24,8 @@ class MovieTile(QFrame):
     hovered: SignalInstance = Signal(object, object)  # Movie, QImage (full-size poster)
     hover_ended: SignalInstance = Signal()
 
+    _CAPTION_ELIDE_GRACE_PX: int = 3  # amount of additional pixels to elide on tile captions
+
     _TILE_FRAME_HANDLE: str = "Select-Tile"
     _TILE_POSTER_HANDLE: str = "Select-Tile-Poster"
     _TILE_CAPTION_HANDLE: str = "Select-Tile-Caption"
@@ -110,7 +112,7 @@ class MovieTile(QFrame):
 
     def _sync_caption_elision(self, target_width: int) -> None:  # ensure title text cannot escape its bounding box
         elided: str = self.__caption.fontMetrics().elidedText(
-            self.__title, Qt.TextElideMode.ElideRight, max(0, target_width))
+            self.__title, Qt.TextElideMode.ElideRight, max(0, target_width - self._CAPTION_ELIDE_GRACE_PX))
         if elided != self.__caption.text():
             self.__caption.setText(elided)
 

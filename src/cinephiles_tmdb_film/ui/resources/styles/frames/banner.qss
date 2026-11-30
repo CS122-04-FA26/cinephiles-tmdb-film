@@ -10,10 +10,28 @@ QLabel#Banner-Title {
     font-weight: 600;
 }
 
+/* Favorites Count */
+
 QLabel#Banner-Count {
-    color: #CFCBC0;
+    background-color: rgba(26, 30, 38, 160);
+    border: 1px solid #262A32;
+    border-radius: 6px;
+    padding: 4px 10px;
+    color: #C5C0B4;
     font-size: 13px;
-    font-weight: bold;
+    font-weight: 600;
+}
+
+QLabel#Banner-Count:hover {
+    background-color: #1A1E26;
+    border-color: #353A45;
+    color: #ECE8DE;
+}
+
+QLabel#Banner-Count:pressed {
+    background-color: #222630;
+    border-color: #464C5A;
+    color: #F5F3EE;
 }
 
 /* Controls */

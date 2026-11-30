@@ -61,7 +61,7 @@ class BannerFrame(QFrame):
         layout: QLayout = box_layout(QHBoxLayout, fixed_spacer(8), self.__title,
                                      stretch_spacer(), self.__count, fixed_spacer(16),
                                      self.__minimize, self.__close, spacing = 16,
-                                     margins = uniform_margins(16, STAGE_MARGINS))
+                                     margins = (STAGE_MARGINS, STAGE_MARGINS, STAGE_MARGINS, 0))
         self.setLayout(layout)
 
     @Slot(int)

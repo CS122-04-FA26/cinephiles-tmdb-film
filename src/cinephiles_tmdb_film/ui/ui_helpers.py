@@ -19,6 +19,7 @@ _Widget = TypeVar("_Widget", bound = QWidget)
 
 SizePolicy: type[QSizePolicy.Policy] = QSizePolicy.Policy
 Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
+Window: type[Qt.WindowType] = Qt.WindowType
 
 def square_margins(width: int) -> tuple[int, int, int, int]:
     """

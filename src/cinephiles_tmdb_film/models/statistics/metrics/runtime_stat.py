@@ -20,8 +20,8 @@ class _RuntimeBucket(BucketEnum):
     SHORT = (0, "Short")
     CONCISE = (85, "Concise")
     STANDARD = (100, "Standard")
-    EXTENDED = (120, "Extended")
-    LENGTHY = (145, "Lengthy")
+    FEATURE = (120, "Feature")
+    EXTENDED = (145, "Extended")
     EPIC = (175, "Epic")
 
 
@@ -62,8 +62,8 @@ class RuntimeStatistic(BucketedStatistic[_RuntimeBucket]):
         _RuntimeBucket.SHORT: 0.05,
         _RuntimeBucket.CONCISE: 0.27,
         _RuntimeBucket.STANDARD: 0.37,
-        _RuntimeBucket.EXTENDED: 0.18,
-        _RuntimeBucket.LENGTHY: 0.12,
+        _RuntimeBucket.FEATURE: 0.18,
+        _RuntimeBucket.EXTENDED: 0.12,
         _RuntimeBucket.EPIC: 0.04,
     }
 
