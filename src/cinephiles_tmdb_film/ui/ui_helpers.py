@@ -9,14 +9,16 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-20
 """
 
-from typing import TypeVar
+from typing import TypeVar, Optional
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QBoxLayout, QSpacerItem, QWidget, QSizePolicy, QLayout
 
 _BoxLayout = TypeVar("_BoxLayout", bound = QBoxLayout)
 _Widget = TypeVar("_Widget", bound = QWidget)
 
 SizePolicy: type[QSizePolicy.Policy] = QSizePolicy.Policy
+Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
 def square_margins(width: int) -> tuple[int, int, int, int]:
     """
@@ -47,16 +49,19 @@ def wide_margins(height: int) -> tuple[int, int, int, int]:
     """
     return 0, height, 0, height
 
-def widget(widget_type: type[_Widget], handle: str, *args, **kwargs) -> _Widget:
+def widget(widget_type: type[_Widget], handle: str, *args, align: Optional[Alignment] = None, **kwargs) -> _Widget:
     """
     :param widget_type: Widget object to be constructed
     :param handle: Handle name for QSS element selectors
-    :param args: Parameter arguments for the constructor
-    :param kwargs: Keyword arguments for the constructor
+    :param args: (Optional) Parameter arguments for the constructor
+    :param align: (Optional) Optional alignment of the widget
+    :param kwargs: (Optional) Keyword arguments for the constructor
     :return: Constructed widget instance
     """
     wgt: _Widget = widget_type(*args, **kwargs)
     wgt.setObjectName(handle)  # shorthand to set object names
+    if align is not None and hasattr(wgt, "setAlignment"):
+        wgt.setAlignment(align)  # some widgets support this function
     return wgt
 
 def box_layout(layout_type: type[_BoxLayout], *items: QWidget | QLayout | QSpacerItem,

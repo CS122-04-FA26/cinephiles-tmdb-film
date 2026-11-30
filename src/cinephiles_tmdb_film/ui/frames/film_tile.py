@@ -9,9 +9,7 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-21
 """
 
-from typing import Optional
-
-from PySide6.QtCore import Qt, Signal, SignalInstance, QPoint
+from PySide6.QtCore import Signal, SignalInstance, QPoint
 from PySide6.QtGui import QImage, QMouseEvent, QResizeEvent
 from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
 
@@ -19,8 +17,6 @@ from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.ui.frames.poster import PosterLabel
 from cinephiles_tmdb_film.ui.ui_helpers import *
 from cinephiles_tmdb_film.utils.util import datestr_to_year
-
-_Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
 
 class MovieTile(QFrame):
@@ -43,9 +39,8 @@ class MovieTile(QFrame):
 
         self.__poster: PosterLabel = widget(PosterLabel, self._TILE_POSTER_HANDLE)
         self.__caption: QLabel = self._make_caption()
-        self.__release: QLabel = widget(QLabel, self._TILE_RELEASE_HANDLE)
-        self.__release.setAlignment(_Alignment.AlignHCenter | _Alignment.AlignTop)
-
+        self.__release: QLabel = widget(QLabel, self._TILE_RELEASE_HANDLE,
+                                        align = Alignment.AlignHCenter | Alignment.AlignTop)
         layout: QVBoxLayout = box_layout(QVBoxLayout, self.__poster, self.__caption, self.__release,
                                          margins = square_margins(0), spacing = 5)
         layout.setStretchFactor(self.__poster, 1)  # the poster takes all space the text rows don't need
@@ -121,8 +116,7 @@ class MovieTile(QFrame):
 
     @classmethod
     def _make_caption(cls) -> QLabel:
-        label: QLabel = widget(QLabel, cls._TILE_CAPTION_HANDLE)
-        label.setAlignment(_Alignment.AlignHCenter | _Alignment.AlignTop)
+        label: QLabel = widget(QLabel, cls._TILE_CAPTION_HANDLE, align = Alignment.AlignHCenter | Alignment.AlignTop)
         label.setWordWrap(False)
         label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         return label

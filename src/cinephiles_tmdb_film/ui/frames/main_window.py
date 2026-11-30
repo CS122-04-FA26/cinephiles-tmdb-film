@@ -11,9 +11,9 @@ Created: 2026-11-19
 
 from __future__ import annotations
 
-from typing import Optional, Sequence
+from typing import Sequence
 
-from PySide6.QtCore import Qt, Slot
+from PySide6.QtCore import Slot
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
 
@@ -114,8 +114,7 @@ class MainWindow(QWidget):
         if not self.__favorites: return  # no favorites to display
         dialog: FavoritesDialog = FavoritesDialog(self.__favorites, self)
         dialog.movie_toggled.connect(self.__worker.toggle_favorite)
-        dialog.exec()
-        dialog.deleteLater()  # garbage recycle the frame manually
+        dialog.show()
 
     @Slot(str)
     def _on_error(self, message: str) -> None: print(message)  # back-end suffered an error

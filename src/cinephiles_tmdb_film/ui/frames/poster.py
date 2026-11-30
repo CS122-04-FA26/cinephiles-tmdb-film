@@ -9,9 +9,7 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-22
 """
 
-from typing import Optional
-
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import QSize
 from PySide6.QtGui import QImage, QResizeEvent, QPixmap
 from PySide6.QtWidgets import QLabel
 
@@ -23,7 +21,7 @@ class PosterLabel(QLabel):  # labels are used for images as well
         super().__init__()
         self.__image: Optional[QImage] = None
 
-        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setAlignment(Alignment.AlignCenter)
         self.setSizePolicy(SizePolicy.Ignored, SizePolicy.Ignored)  # pixmap must not set the size
         self.setMinimumSize(1, 1)  # don't let width/height go to 0
 

@@ -9,9 +9,9 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-22
 """
 
-from typing import Optional, Callable
+from typing import Callable
 
-from PySide6.QtCore import Qt, Slot
+from PySide6.QtCore import Slot
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
 
@@ -19,8 +19,6 @@ from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.ui.frames.poster import PosterLabel
 from cinephiles_tmdb_film.ui.ui_helpers import *
 from cinephiles_tmdb_film.utils.util import datestr_to_year
-
-_Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
 
 class SpotlightPanel(QFrame):
@@ -37,8 +35,8 @@ class SpotlightPanel(QFrame):
         self.setObjectName(self._SPOTLIGHT_FRAME_HANDLE)
         self.__poster: PosterLabel = widget(PosterLabel, self._SPOTLIGHT_POSTER_HANDLE)
         self.__title: QLabel = self._make_label(self._SPOTLIGHT_TITLE_HANDLE,
-                                                wrap = True, h_align = _Alignment.AlignHCenter)
-        self.__rating: QLabel = self._make_label(self._SPOTLIGHT_RATING_HANDLE, h_align = _Alignment.AlignHCenter)
+                                                wrap = True, h_align = Alignment.AlignHCenter)
+        self.__rating: QLabel = self._make_label(self._SPOTLIGHT_RATING_HANDLE, h_align = Alignment.AlignHCenter)
         self.__genres: QLabel = self._make_label(self._SPOTLIGHT_GENRES_HANDLE, wrap = True)
         self.__overview: QLabel = self._make_label(self._SPOTLIGHT_OVERVIEW_HANDLE, wrap = True)
         # A wrapped label's height depends on its width; Ignored stops it from forcing the frame taller
@@ -92,11 +90,10 @@ class SpotlightPanel(QFrame):
         return movie.overview.strip() if movie.overview else str()
 
     @classmethod
-    def _make_label(cls, handle: str, wrap: bool = False, h_align: _Alignment = _Alignment.AlignLeft) -> QLabel:
-        label: QLabel = widget(QLabel, handle)
+    def _make_label(cls, handle: str, wrap: bool = False, h_align: Alignment = Alignment.AlignLeft) -> QLabel:
+        label: QLabel = widget(QLabel, handle, align = h_align | Alignment.AlignTop)
         label.setProperty(cls._SPOTLIGHT_EMPTY_HANDLE, True)
         label.setWordWrap(wrap)
-        label.setAlignment(h_align | _Alignment.AlignTop)
         return label
 
     @classmethod

@@ -9,18 +9,16 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-20
 """
 
-from typing import Optional, Sequence
+from typing import Sequence
 from math import ceil, sqrt
 
-from PySide6.QtCore import Qt, Signal, Slot, SignalInstance
+from PySide6.QtCore import Signal, Slot, SignalInstance
 from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QPushButton, QVBoxLayout
 
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.utils.constants import MOVIE_BATCH_SIZE
 from cinephiles_tmdb_film.ui.ui_helpers import *
 from cinephiles_tmdb_film.ui.frames.film_tile import MovieTile
-
-_Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
 
 class FilmSelectFrame(QFrame):
@@ -138,5 +136,5 @@ class FilmSelectFrame(QFrame):
         grid.setHorizontalSpacing(12)
         grid.setVerticalSpacing(16)
         # If we have an un-even movie count, we want the movies to start from top left
-        grid.setAlignment(_Alignment.AlignLeft | _Alignment.AlignTop)
+        grid.setAlignment(Alignment.AlignLeft | Alignment.AlignTop)
         return grid

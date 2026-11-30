@@ -9,9 +9,9 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-20
 """
 
-from typing import Optional, Final
+from typing import Final
 
-from PySide6.QtCore import Qt, Signal, Slot, SignalInstance
+from PySide6.QtCore import Signal, Slot, SignalInstance
 from PySide6.QtGui import QMouseEvent, QWindow
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
 

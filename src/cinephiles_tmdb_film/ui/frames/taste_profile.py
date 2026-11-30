@@ -9,14 +9,12 @@ License: GNU General Public License v3.0 (GNU GPLv3)
 Created: 2026-11-23
 """
 
-from typing import Optional, Sequence
+from typing import Sequence
 
-from PySide6.QtCore import Qt, Slot
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout
+from PySide6.QtCore import Slot
+from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
 
 from cinephiles_tmdb_film.ui.ui_helpers import *
-
-_Alignment: type[Qt.AlignmentFlag] = Qt.AlignmentFlag
 
 
 class TasteProfilePanel(QFrame):
@@ -68,9 +66,8 @@ class TasteProfilePanel(QFrame):
                 lbl.deleteLater()  # schedule it for deletion, sits in memory otherwise
 
     @staticmethod
-    def _make_label(handle: str, h_align: _Alignment = _Alignment.AlignHCenter, text: str = str()):
-        label: QLabel = widget(QLabel, handle)
-        label.setAlignment(h_align)
+    def _make_label(handle: str, h_align: Alignment = Alignment.AlignHCenter, text: str = str()):
+        label: QLabel = widget(QLabel, handle, align = h_align)
         label.setWordWrap(True)
         label.setText(text)
         return label
@@ -79,7 +76,7 @@ class TasteProfilePanel(QFrame):
     def _make_row(cls, title: str, message: str) -> QFrame:
         row: QFrame = widget(QFrame, cls._ROW_FRAME_HANDLE)
         header: QLabel = cls._make_label(cls._ROW_TITLE_HANDLE, text = title.strip())
-        msg: QLabel = cls._make_label(cls._ROW_ENTRY_HANDLE, _Alignment.AlignLeft, message)
+        msg: QLabel = cls._make_label(cls._ROW_ENTRY_HANDLE, Alignment.AlignLeft, message)
         msg.setSizePolicy(SizePolicy.Expanding, SizePolicy.Preferred)  # msg takes up the whole width
         layout: QVBoxLayout = box_layout(QVBoxLayout, header, msg, spacing = 6, margins = square_margins(0))
         row.setLayout(layout)
