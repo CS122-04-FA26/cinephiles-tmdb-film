@@ -22,7 +22,7 @@ from collections import deque, defaultdict
 from cinephiles_tmdb_film.database.favorites import FavoritesRepository
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
 from cinephiles_tmdb_film.utils.util import swap, RANDOM, require_percentage
-from cinephiles_tmdb_film.utils.constants import JSO, CURRENT_DATE
+from cinephiles_tmdb_film.utils.constants import JSO, CURRENT_DATE, DEBUG_MODE
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 
 
@@ -196,6 +196,9 @@ class DiscoveryPool:
         Fill will be called automatically if pour cannot maintain a healthy level
         """
         if self.full: return
+        if DEBUG_MODE:
+            status: str = "Full" if self.full else ("Healthy" if self.healthy else "Empty")
+            print(f"Discovery Pool Capacity ({len(self.__pool_movies)}/{self.__capacity.capacity}) ({status})")
         lens: _DiscoverType = self._get_next_lens()
         jso: JSO = self._discover_movies(lens)
         # Remember page count for next time, and cap pages to reasonable values

@@ -21,7 +21,7 @@ from cinephiles_tmdb_film.feed.discovery import DiscoveryPool
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
 from cinephiles_tmdb_film.models.data_model import Movie
 from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic
-from cinephiles_tmdb_film.utils.constants import MOVIE_BATCH_SIZE
+from cinephiles_tmdb_film.utils.constants import MOVIE_BATCH_SIZE, DEBUG_MODE
 
 type MovieCard = tuple[Movie, QImage]
 
@@ -45,6 +45,9 @@ class MovieFeed:
         Step should be called regularly, in order to continuously populate the feed.
         """
         if self.full: return
+        if DEBUG_MODE and len(self.__cards) % (MOVIE_BATCH_SIZE // 2) <= 0:
+            status: str = "Empty" if not self.has_batch else ("Ready" if len(self.__cards) < 2 * MOVIE_BATCH_SIZE else "Healthy")
+            print(f"{'\t' * 6}Movie Feed Capacity ({len(self.__cards)}/{self.__capacity}) ({status})")
         while True:
             movie: Movie = self._generate_random_movie()
             image: Optional[QImage] = self.__fetcher.fetch_poster_image(

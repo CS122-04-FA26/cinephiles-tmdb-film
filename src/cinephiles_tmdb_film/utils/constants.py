@@ -21,8 +21,10 @@ from datetime import datetime
 CURRENT_DATE: Final[datetime] = datetime.now()
 
 # -------- App Logic Config -------- #
-SEED: int = 4123211522  # comment-out this line to use a random seed instead
+# SEED: int = 4123211522  # comment-out this line to use a random seed instead
 MINIMUM_VOTE_FLOOR: int = 200  # number of TMDB votes movies must have to appear on feed
+
+DEBUG_MODE: bool = True  # some minor print statements across the program, in reality this would be a logger()
 
 # -------- GUI Configuration -------- #
 WINDOW_WIDTH: int = 1320
@@ -32,6 +34,7 @@ MOVIE_BATCH_SIZE: int = 18
 
 if "SEED" not in globals():
     SEED: int = randbits(64)  # backup in case seed not defined
+    print(f"Utilizing random seed: {SEED}")
 
 type JSO = dict[str, Any]  # JSO => JSON Object
 
