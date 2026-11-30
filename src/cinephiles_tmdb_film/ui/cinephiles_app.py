@@ -60,9 +60,9 @@ class CinephilesApp:
         app.setStyleSheet(styling.bundle_styles())
 
     @staticmethod
-    def apply_debug_stylesheet(app: QApplication) -> None:
+    def apply_debug_stylesheet(app: QApplication) -> None:  # for debug purposes, draws layout boundaries
         app.setStyleSheet(app.styleSheet() + """
             * {
                 border: 1px solid red;
             }
-        """)  # for debug purposes, draws layout boundaries
+        """)

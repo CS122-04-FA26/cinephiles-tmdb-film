@@ -18,6 +18,7 @@ from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
 
 from cinephiles_tmdb_film.ui.frames.banner import BannerFrame
+from cinephiles_tmdb_film.ui.frames.favorites_dialog import FavoritesDialog
 from cinephiles_tmdb_film.ui.frames.film_select import FilmSelectFrame
 from cinephiles_tmdb_film.ui.frames.spotlight import SpotlightPanel
 from cinephiles_tmdb_film.ui.frames.taste_profile import TasteProfilePanel
@@ -44,6 +45,7 @@ class MainWindow(QWidget):
         self.__select: FilmSelectFrame = FilmSelectFrame()
         self.__taste_profile: TasteProfilePanel = self._make_taste_profile()
         self.__body: QHBoxLayout = self._build_layout()
+        self.__favorites: tuple[Movie, ...] = tuple()  # needed for signals
         self._connect_signals()
 
     def _build_layout(self) -> QHBoxLayout:  # body consists of the primary elements of the GUI
@@ -83,9 +85,10 @@ class MainWindow(QWidget):
         super().closeEvent(event)
 
     def _connect_signals(self) -> None:
-        # Banner -> MainWindow, enable window controls
+        # Banner -> MainWindow, window controls & modal
         self.__banner.minimize_requested.connect(self.showMinimized)
         self.__banner.close_requested.connect(self.close)
+        self.__banner.favorites_requested.connect(self._on_favorites_requested)
         # Worker -> Banner, display favorite count
         self.__worker.favorites_changed.connect(self._on_favorites_changed)
         # Worker -> MainWindow, error printing
@@ -103,7 +106,16 @@ class MainWindow(QWidget):
 
     @Slot(object)
     def _on_favorites_changed(self, favorites: Sequence[object]) -> None:
-        self.__banner.set_picked_count(len(favorites))
+        self.__favorites = tuple(favorites)  # save favorites for later requests
+        self.__banner.set_picked_count(len(self.__favorites))
+
+    @Slot()
+    def _on_favorites_requested(self) -> None:
+        if not self.__favorites: return  # no favorites to display
+        dialog: FavoritesDialog = FavoritesDialog(self.__favorites, self)
+        dialog.movie_toggled.connect(self.__worker.toggle_favorite)
+        dialog.exec()
+        dialog.deleteLater()  # garbage recycle the frame manually
 
     @Slot(str)
     def _on_error(self, message: str) -> None: print(message)  # back-end suffered an error
