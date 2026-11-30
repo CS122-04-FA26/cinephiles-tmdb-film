@@ -13,10 +13,12 @@ from typing import Final
 
 from PySide6.QtCore import Signal, Slot, SignalInstance
 from PySide6.QtGui import QMouseEvent, QWindow
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QApplication
 
 from cinephiles_tmdb_film.utils.constants import Project, STAGE_MARGINS
 from cinephiles_tmdb_film.ui.ui_helpers import *
+
+_Button: type[Qt.MouseButton] = Qt.MouseButton
 
 
 class BannerFrame(QFrame):
@@ -42,6 +44,8 @@ class BannerFrame(QFrame):
         super().__init__(parent)
         self.setObjectName(self._BANNER_HANDLE)
         self.setFixedHeight(self.HEIGHT)
+
+        self.__drag_origin: Optional[QPoint] = None  # keep track of where the mouse drags this frame
 
         self.__title: QLabel = self._make_label(self._BANNER_TITLE_HANDLE, Project.NAME)
         self.__count: _ClickableLabel = widget(_ClickableLabel, self._BANNER_COUNT_HANDLE)
@@ -69,6 +73,28 @@ class BannerFrame(QFrame):
         """
         self.__count.setText(self._BANNER_COUNT_FMT.format(count = count))
 
+    def mousePressEvent(self, event: QMouseEvent) -> None:  # override
+        if event.button() == _Button.LeftButton:
+            self.__drag_origin = event.position().toPoint()  # save to detect whether window is being dragged
+            event.accept(); return  # consume the event
+        super().mousePressEvent(event)  # event pass-through
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # override
+        if event.button() == _Button.LeftButton:
+            self.__drag_origin = None  # either user clicked, or drag ended
+        super().mouseReleaseEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:  # override
+        if self.__drag_origin is None: return super().mouseMoveEvent(event)
+        if not event.buttons() & _Button.LeftButton: return super().mouseMoveEvent(event)
+        distance: float = (event.position().toPoint() - self.__drag_origin).manhattanLength()
+        if distance < QApplication.startDragDistance(): return super().mouseMoveEvent(event)  # ensure an actual drag
+        self.__drag_origin = None
+        handle: QWindow = self.window().windowHandle()
+        if handle is not None:
+            handle.startSystemMove()  # defer dragging mechanics to the operating system
+        return event.accept()
+
     @staticmethod
     def _make_label(handle: str, text: Optional[str] = None) -> QLabel:
         label: QLabel = widget(QLabel, handle, text)
@@ -85,14 +111,6 @@ class BannerFrame(QFrame):
         button.clicked.connect(signal)  # callback action
         return button
 
-    def mousePressEvent(self, event: QMouseEvent) -> None:  # allow banner to response to click events
-        if event.button() == Qt.MouseButton.LeftButton:
-            handle: QWindow = self.window().windowHandle()
-            if handle is not None:
-                handle.startSystemMove()  # tell operating system we want the window dragged
-                event.accept(); return  # consume the event
-        super().mousePressEvent(event)  # event pass-through
-
 
 class _ClickableLabel(QLabel):
     clicked: SignalInstance = Signal()
@@ -102,12 +120,12 @@ class _ClickableLabel(QLabel):
         self.setCursor(Qt.CursorShape.PointingHandCursor)  # indicate label is clickable
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.LeftButton:
+        if event.button() == _Button.LeftButton:
             event.accept()  # consume event so that does not get dragged
         else: super().mousePressEvent(event)
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
-        if (event.button() == Qt.MouseButton.LeftButton
+        if (event.button() == _Button.LeftButton
                 and self.rect().contains(event.position().toPoint())):
             self.clicked.emit()  # press only fires events if mouse release is over the label
         super().mouseReleaseEvent(event)
