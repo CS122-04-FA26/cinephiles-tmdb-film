@@ -16,6 +16,3 @@ platformdirs>=4.0.0
 
 # Helps build SQL queries programmatically
 pypika>=0.48.0
-
-# Used for debugging statistics
-matplotlib>=3.10

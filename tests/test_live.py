@@ -19,7 +19,7 @@ from cinephiles_tmdb_film.api.tmdb_client import TMDBClient
 from cinephiles_tmdb_film.api.tmdb_gateway import TMDBGateway
 from cinephiles_tmdb_film.models.favorites_manager import FavoritesManager
 from cinephiles_tmdb_film.models.statistics.metrics.runtime_stat import RuntimeStatistic
-from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic, DecayedStatistic
+from cinephiles_tmdb_film.models.statistics.statistic import BaseStatistic
 
 from cinephiles_tmdb_film.utils.util import plot_weights
 from cinephiles_tmdb_film.models.data_model import Movie
@@ -89,3 +89,28 @@ class TestLive(unittest.TestCase):
         for stat in self.init_stats(RuntimeStatistic):
             stat: RuntimeStatistic
             self.assertTrue(plot_weights(stat._proportions(), stat.title))
+
+    @staticmethod
+    def plot_weights(elements: Mapping[Any, int | float], title: str, top_n: int = 8) -> bool:
+        import matplotlib.pyplot as plt
+        if top_n <= 0 or not elements: return False
+
+        ordered: list[tuple[Any, int | float]] = sorted(elements.items(), key = lambda kv: kv[1], reverse = True)
+        if ordered[-1][1] < 0: raise ValueError(f"weights cannot be negative: {ordered[-1]}")
+
+        total: float = sum(count for _, count in elements.items())
+        if total <= 0: return False
+        top: list[tuple[Any, int | float]] = ordered[:top_n]
+
+        labels: list[str] = [str(key) for key, _ in top]
+        weights: list[float] = [round(100 * float(count) / total, 1) for _, count in top]
+
+        fig_size: tuple[float, float] = (10.0, max(4.0, len(labels) * 0.35))  # scale dynamically
+        _, ax = plt.subplots(figsize = fig_size)
+        ax.bar(labels[::-1], weights[::-1])  # reverse data
+        ax.set_ylabel("Share (%)")
+        ax.set_title(title)
+        plt.tight_layout()
+        plt.show()
+        return True
+

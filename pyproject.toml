@@ -18,9 +18,14 @@ dependencies = [
     "keyring>=24.0.0",
     "platformdirs>=4.0.0",
     "pypika>=0.48.0",
-    "matplotlib>=3.10"
 ]
+
+[project.scripts]
+cinephiles-tmdb-film = "cinephiles_tmdb_film.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["cinephiles_tmdb_film*"]
+
+[tool.setuptools.package-data]
+cinephiles_tmdb_film = ["**/*.qss"]
