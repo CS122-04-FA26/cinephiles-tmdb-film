@@ -1,160 +1,166 @@
-# Cinephiles - CS122 Final Project
+# cinephiles-tmdb-film
 
-## Overview
+Desktop application to help users better understand their film preferences using the Movie Database (TMDB) dataset.
 
-**Cinephiles** is a Python desktop application that helps users discover movies they'll enjoy. It doesn't ask users to fill out surveys or type in preferences. It shows a set of movie posters, and the user simply picks the one they like most. With each round, the app builds a clearer picture of the user's taste, displays that picture in plain language, and uses it to point the user toward movies they're likely to gravitate toward.
+---
 
-## The Problem
+### Overview
 
-Finding the right movie is harder than it seems. There are hundreds of thousands of films to choose from, and personal taste is complex: it can depend on era, genre, budget, popularity, and whether someone agrees with critics or with the general audience. Most people can't easily describe their own taste, but they can usually tell which of two movies they'd rather watch.
+To identify the user's film preferences, `cinephiles-tmdb-film` presents movie posters and invites users to select their favorites. Each selection refines a local taste profile: a collection of statistics that translates the user's film choices into clear, plain-language observations about their preferences. Individual statistics only report a conclusion once sufficient evidence has accumulated to support a reasonably confident assessment.
 
-Cinephiles turns that simple instinct into a taste profile. It uses TMDB's data to expand on the user's choices and suggest more films that fit.
+---
 
-## Goals
+## [-] Content
 
-The application aims to:
+- **Application Startup** - Quick setup and runtime
+- **Usage** - Instructions on how to interact with the app
+- **Screenshots** - Demonstration of the GUI frame
+- **Project Structure** - Program modules & directories
+- **Design Notes** - Brief explanations of internal design
+- **Data & Privacy:** - List saved & network data used by the app
+- **Team Information** - Authorship; misc class information
+- **Attribution & License** - TMDB API Attribution & GNU GPL3 licensing
 
-- **Collect preferences naturally.** Gather a snapshot of the user's film taste through simple poster selections.
-- **Build and display a taste model.** Show the user a readable summary of what they seem to enjoy.
-- **Give clear direction.** Suggest content the user is likely to enjoy.
-- **(Stretch) Support multiple users.** Help a group of people find overlap in what they should watch together.
-
-## Who It's For
-
-Movies are one of the most accessible hobbies there is, with almost no barrier to entry, so the potential audience is effectively universal. Recommendation algorithms are also a major and profitable industry, which shows real demand for tools that help people find content they'll enjoy.
-
-## How the App Works
-
-1. The app displays a grid of **8 movie posters**.
-2. The user selects the movie they like most or most want to see.
-3. A new set of posters appears. The user can repeat this as many times as they like.
-4. Below the posters, a **"Your Taste"** panel updates after each pick with statements such as:
-   - *"You tend to like movies made in the 80s."*
-   - *"You prefer blockbusters over smaller films."*
-   - *"Your tastes tend to disagree with film critics."*
-   - *"Your tastes tend to agree with movie viewers."*
-   - *"Your favorite genres are horror & action."*
-
-These insights are calculated from the TMDB attributes of the movies the user picks, such as release date, genres, popularity, budget, and ratings.
-
-## Dataset: TMDB
-
-| Field             | Details |
-|-------------------|---------|
-| **Name**          | The Movie Database (TMDB) |
-| **Source**        | [developer.themoviedb.org](https://developer.themoviedb.org/docs/getting-started) |
-| **Access method** | REST API (requires a free API key) |
-| **Size**          | Variable, depending on the endpoints and requests used. TMDB catalogs roughly 1,000,000 movies. |
-| **Contents**      | Movies, TV shows, episodes, actors, crew, posters, ratings, genres, and more |
-
-**Scope for this project:** We will primarily use movie endpoints. If time and scope permit, we may expand to actor and director data.
-
-**Why TMDB?** A dataset covering the vast majority of films ever made can be used in many different ways, which gives us flexibility in designing the application. Film is also a mainstream, accessible hobby. Together, these make TMDB a strong foundation for a creative and engaging application.
-
-## Architecture
-
-### Design Decisions
-
-- **Desktop application.** Cinephiles runs as a desktop app with a GUI built in PySide6, keeping the team's focus on the data and logic.
-- **Test-driven development.** Every component has matching tests, so the team always knows what is working.
-- **Local caching with SQLite.** Every API response is saved to a local SQLite database, so the same information is never requested twice. This makes the app faster and keeps it within TMDB's rate limits.
-- **Data handling with pandas.** API responses are converted into pandas DataFrames, which makes the data easier to clean, filter, and analyze.
-
-### Data Flow
-
-1. **Fetch.** Movie data is requested from the TMDB API.
-2. **Cache.** Responses are saved to SQLite, and the cache is checked before any new request.
-3. **Process.** Data is loaded into pandas DataFrames for cleaning and filtering.
-4. **Select.** The user picks their favorite from a set of posters.
-5. **Model.** Each choice updates the user's taste profile.
-6. **Recommend.** The app shows a taste summary and suggests matching movies.
-7. **Repeat.** The next round of posters is based on the updated profile.
-
-## Tech Stack
-
-| Component       | Tool               | Purpose                                      |
-|-----------------|--------------------|----------------------------------------------|
-| Language        | Python 3.11+       | Core language                                |
-| GUI             | PySide6            | Desktop interface (poster grid, taste panel) |
-| Data source     | TMDB API           | Movie data and poster images                 |
-| HTTP requests   | `requests`         | Calling the TMDB API                         |
-| Data processing | pandas             | Cleaning and analyzing API responses         |
-| Caching         | SQLite (`sqlite3`) | Storing API responses locally                |
-| Testing         | pytest             | Test-driven development                      |
-| Exploration     | Jupyter Notebook   | Data exploration and visualization           |
-
-## Repository Structure
-
-```
-cinephiles-tmdb-film/
-├── README.md          # Project overview 
-├── data/              # Data download/setup instructions
-├── notebooks/         # Exploratory analysis and visualization notebooks
-├── src/               # Application source code
-├── tests/             # Test files
-├── requirements.txt   # Python dependencies
-└── .gitignore         # Standard ignores
-```
-
-## Getting Started
+## [-] Application Startup
 
 ### Prerequisites
 
-- Python 3.11+
-- A free TMDB account and API key: [developer.themoviedb.org](https://developer.themoviedb.org/docs/getting-started)
+- Python 3.12+
+- pip
 
 ### Installation
 
+> [!WARNING]
+> **An API key is required to run the application.**
+> You will be prompted to paste-in a TMDB API key upon first launch.
+> Obtain one from [The Movie Database (TMDB)](https://developer.themoviedb.org/docs/getting-started).
+
+##### Windows
 ```bash
 git clone https://github.com/CS122-04-FA26/cinephiles-tmdb-film.git
 cd cinephiles-tmdb-film
-pip install -r requirements.txt
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install .
+cinephiles-tmdb-film
 ```
-## Connecting to the TMDB API
+##### Linux/macOS
+```bash
+git clone https://github.com/CS122-04-FA26/cinephiles-tmdb-film.git
+cd cinephiles-tmdb-film
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+cinephiles-tmdb-film
+```
 
-* This section will explain how the app connects to TMDB, including authentication, request structure, and how the API key is stored.*
+### Uninstallation
 
-## Timeline (Tentative)
+##### Windows
+```bat
+rmdir /s /q "%LOCALAPPDATA%\cinephiles-tmdb-film" 2>nul
+```
+##### Linux
+```bash
+rm -rf "${XDG_CACHE_HOME:-${HOME}/.cache}/cinephiles-tmdb-film"
+rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/cinephiles-tmdb-film"
+```
+##### macOS
+```bash
+rm -rf "${HOME}/Library/Caches/cinephiles-tmdb-film"
+rm -rf "$HOME/Library/Application Support/cinephiles-tmdb-film"
+```
 
-1. **Week 1: Planning & setup.** Choose the dataset, create the repository, get TMDB API keys, and divide responsibilities.<br>
-   **Goal:** a clear plan, a working repo, and every team member ready to make API requests.
+## [-] Usage
 
-2. **Week 2: Connect to the TMDB API.** Write functions that request movie data (popular movies, details, genres, posters) and load the responses into pandas.<br>
-   **Goal:** real movie data flowing into the project.
+> **First-Time Setup:** On initial launch, the application prompts for a *TMDB API key* and saves it securely in the system keyring.
 
-3. **Week 3: Caching & data cleaning.** Save every API response to SQLite and clean the data (genre IDs to names, dates to decades, missing values).<br>
-   **Goal:** fast, reusable, analysis-ready data that is never requested twice.
+> **Cold Start:** Starting the program with an empty or sparsely populated cache will result in temporary slow-downs on load. The cache will build itself to an acceptable level before controls are unlocked.
 
-4. **Week 4: Exploration & visualization.** Explore the data in a Jupyter Notebook with charts such as movies per decade, genre distribution, and rating vs. popularity.<br>
-   **Goal:** a better understanding of the data to guide the taste analysis.
+* **Warming Cache:** Each movie displayed is permanently cached, skipping future redundant API queries and cutting load times. Though within a single run, films will not reappear in the *Film Select Panel* after already-being displayed recently.
 
-5. **Week 5: Build the GUI.** Create the PySide6 window with the 8-poster grid and let users pick a movie to load the next set.<br>
-   **Goal:** a working app users can click through.
+* **Film Selection:** The panel will display a set of movies (the quantity of which can be configured in [constants.py](src/cinephiles_tmdb_film/utils/constants.py) -> `MOVIE_BATCH_SIZE`). If a favorite film exists among the set, the user can affirm so by clicking it. Alternatively, a new set of films can be displayed by pressing the **Skip / Load New Films** button. In both cases, a new movie set will be displayed.
 
-6. **Week 6: Taste analysis & recommendations.** Analyze the user's picks, show the "Your Taste" statements, and suggest movies that match.<br>
-   **Goal:** the core feature: the app learns and explains the user's taste.
+* **Taste Profile:** Each poster selection will update your local taste stats, surfacing plain-language observations only once confidence is high enough (Statistic implementation details can be found in the [`statistic` module](src/cinephiles_tmdb_film/models/statistics)).
 
-7. **Week 7: Testing, polish & final submission.** Finish tests, fix bugs, attempt stretch goals if time allows, and complete the documentation and report.<br>
-   **Goal:** a finished, tested application ready to submit.
-   
-## Deliverables
+* **Favorites View:** To view your selected movies, remove them as favorites (undoing those statistic changes), the user can open the *Favorites Films Panel* by clicking the `Favorite Films Selected` button in the top-right corner of the app. On the dialog window, *>> Double Click <<* movies to remove them.
 
-- **Desktop application:** the working PySide6 app (source code in `src/`)
-- **Test suite:** tests covering the API, caching, data processing, and taste logic
-- **Jupyter Notebook(s):** data exploration and visualizations of the TMDB data
-- **Documentation:** this README and in-code documentation
-- **Final report:** summary of the project, results, challenges, and lessons learned
+## [-] Screenshots
 
-## Stretch Goals
+![Main Window Screenshot](res/cinephiles-tmdb-film-screenshot-01.png)
+![Favorite View Screenshot](res/cinephiles-tmdb-film-screenshot-02.png)
 
-If time and scope permit:
+## [-] Project Structure
 
-- **Actors & directors:** include cast and crew in the taste analysis (e.g., *"You tend to enjoy films directed by…"*)
-- **Multi-user mode:** let multiple users make selections and find movies they would all enjoy
+```text
+cinephiles-tmdb-film/
+├── src/
+│   └── cinephiles_tmdb_film/
+│       ├── api/         # TMDB API client and request handling
+│       ├── feed/        # Background worker thread & movie recommendation logic
+│       ├── models/      # Core data models (Movie / Statistics)
+│       ├── ui/          # PySide6 frames, widgets, dialogs, and QSS stylesheets
+│       ├── utils/       # Shared formatting, date, and helper utilities
+│       └── main.py      # Application entry point
+├── pyproject.toml       # Project metadata, dependencies, and entry point scripts
+└── README.md
+```
 
-## Team Information:
+## [-] Design Notes
 
+The GUI never waits on the network. A background worker thread keeps a queue of film cards ready (movie details plus poster image), and the interface hands them to the user in batches of eight. The worker and the GUI communicate only through Qt signals, so every TMDB request, database read, and statistics update stays off the GUI thread.
+
+Films come from a discovery pool that samples TMDB's discover endpoint across random combinations of genre, era, and sort order. It skips the user's favorites and recently shown films, so the choices stay varied and don't just reflect what the user already picked. This helps avoid the 'echo chamber' effect, where existing favorites would curb user decision-making.
+
+Every TMDB response is stored in a local SQLite cache, so the same request is never made twice. Each favorite feeds a set of statistics that weight evidence by cast billing order, bucket films by era and runtime, and discount categories the user sees more often. A statistic stays silent until enough evidence supports a conclusion.
+
+## [-] Data & Privacy
+
+* **Local Storage:** A list of user-favorite movie IDs is permanently stored and frequently saved to during runtime. Location dependent on operating system (see: [Uninstallation](#Uninstallation)). Implementation detail can be found in [favorites.py](src/cinephiles_tmdb_film/database/favorites.py).
+* **Local Cache:** An SQLite database, created through the [pysqlite3 library](https://pypi.org/project/pysqlite3/) and accessed/mutated through the [PyPika library](https://pypika.readthedocs.io/en/latest/), is used to prevent redundant API requests. Location dependent on operating system (see: [Uninstallation](#Uninstallation)). Implementation detail can be found in [request_cache.py](src/cinephiles_tmdb_film/database/request_cache.py).
+
+> Note: This cache can get relatively large (100MB+) from normal use.
+
+| Field     | Description                                                                                                                                                 |
+|-----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `HASH`    | SHA-256 hash of the original request, used as the primary key to uniquely identify cached requests. Request parameters are sorted so hash stays consistent. |
+| `REQUEST` | Original TMDB request string, stored as sent to the API.                                                                                                    |
+| `PAYLOAD` | JSON response payload returned by TMDB, stored for reuse without repeating the network request.                                                             |
+
+* **API Requests:** Program automatically sends API queries through the `requests` module. TMDB API key is saved internally through the [`keyring` library](https://pypi.org/project/keyring/), which delegates saving/retrival to the OS credential store. Implementation detail can be found in the [`api/` module](src/cinephiles_tmdb_film/api).
+
+| Endpoint                                                                                                       | Frequency                    | Cachable | API Key Use | Description                                    |
+|----------------------------------------------------------------------------------------------------------------|------------------------------|----------|-------------|------------------------------------------------|
+| [https://api.themoviedb.org/3/movie/{movie_id}](https://developer.themoviedb.org/reference/movie-details)      | Up to 35 times a second*     | Yes      | Yes         | Retrieves information about a particular film  |
+| [https://api.themoviedb.org/3/discover/movie](https://developer.themoviedb.org/reference/discover-movie)       | Less than 5 times per second | No       | Yes         | Yields up to 20 movie IDs, based on parameters |
+| [https://image.tmdb.org/t/p/w{poster_width}/{poster_hash}](https://developer.themoviedb.org/docs/image-basics) | Up to 35 times a second      | No       | No          | Movie poster retrieval from TMDB CDN           |
+
+## [-] Team Information:
  - Team: #5
  - Name: Cinephiles
  - Member: Kevin Tyrrell
  - Member: Shruthi Raghavan
+ - Course ID: FA26: CS-122 Sec 04
+ - Course Name: Advanced Python
+
+## [-] Attribution & License
+
+* [TMDB Attribution Requirements](https://www.themoviedb.org/about/logos-attribution)
+* [TMDB Attribution Logos](https://www.themoviedb.org/about/logos-attribution)
+
+<img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_long_2-9665a76b1ae401a510ec1e0ca40ddcb3b0cfe45f1d51b77a308fea0845885648.svg" alt="TMDB Attribution" width="225">
+
+This is a non-commercial educational project developed for
+academic purposes.
+
+This product uses the TMDB API but is not endorsed or certified
+by TMDB.
+
+Movie metadata and images are provided by
+[The Movie Database (TMDB)](https://www.themoviedb.org).
+
+
+### License
+
+Documentation is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Code is licensed under the [GNU General Public License v3.0](LICENSE)

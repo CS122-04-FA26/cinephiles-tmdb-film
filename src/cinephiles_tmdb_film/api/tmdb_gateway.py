@@ -27,7 +27,7 @@ class TMDBGateway:
     def __init__(self, client: TMDBClient, db_path: Optional[Path] = None) -> None:
         """
         :param client: TMDBClient instance, to handle raw API queries
-        :param db_path: (Optional) Override database PATH (default: %APPDATA%/<application>/cache)
+        :param db_path: (Optional) Override database PATH (OS dependent, default: %LOCALAPPDATA%/<application>/cache)
         """
         self.__client: TMDBClient = client
         if db_path is None:  # default full patch
